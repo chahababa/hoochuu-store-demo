@@ -140,6 +140,11 @@
   .task { display:flex; align-items:center; gap:10px; padding:12px 0; border-bottom:1px solid var(--line); } .task .t { flex:1 1 auto; min-width:0; font-weight:700; } .task .t small { display:block; color:var(--soft); font-size:14px; font-weight:400; }
   .tacts { display:flex; gap:8px; flex:0 0 auto; } .task.solo { margin:8px 0; padding:10px 12px; border:2px solid var(--purple); border-radius:var(--r); background:var(--purple-soft); }
   .phone .task.two { flex-wrap:wrap; } .phone .task.two .tacts { flex:1 1 100%; } .phone .task.two .tacts .btn { flex:1 1 auto; }
+  .step { display:inline-flex; align-items:center; gap:6px; flex:0 0 auto; } .step button { width:40px; height:40px; border:2px solid var(--ink); border-radius:50%; background:var(--white); font-weight:700; font-size:20px; line-height:1; } .step b { min-width:30px; text-align:center; font-variant-numeric:tabular-nums; } .step i { font-style:normal; color:var(--soft); font-size:14px; }
+  .task.need { background:var(--lime-soft); margin:0 -8px; padding-left:8px; padding-right:8px; border-radius:var(--r); } .qty { flex:0 0 auto; white-space:nowrap; }
+  .calc { display:flex; align-items:center; gap:8px; flex:0 0 auto; flex-wrap:wrap; justify-content:flex-end; font-size:14px; } .calc em { font-style:normal; font-weight:700; font-size:16px; padding:4px 10px; border-radius:999px; background:var(--lime); white-space:nowrap; }
+  .task.stack { flex-wrap:wrap; } .task.stack .t { flex:1 1 180px; } .task.stack .calc { justify-content:flex-start; }
+  .between { display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between; }
   .sec { margin-top:12px; font-size:15px; font-weight:700; color:var(--faint); }
   .prog { display:flex; align-items:center; gap:14px; } .prog .num { font-size:30px; line-height:1.1; font-variant-numeric:tabular-nums; white-space:nowrap; } .prog .bar { flex:1 1 auto; }
   .posts { display:flex; flex-wrap:wrap; gap:8px 10px; } .post { display:grid; gap:2px; font-size:14px; } .post select, .checks select { min-height:44px; padding:0 8px; border:2px solid var(--ink); border-radius:10px; background:var(--white); font:inherit; }
@@ -362,6 +367,30 @@ function doAct(s){
       LOGD.orders.push({ vendor:esc(ov), item:esc(oi), arrive:esc(oa)||"沒寫哪天", from:me2, to:$("ot").value, at:now2 }); if(orderFor){ byId(NEED,orderFor).done={ who:me2, at:now2 }; orderFor=""; } logEdit=""; toast("加進日誌了"); }
     if(p[1]==="nsave"){ var nt=$("nt").value.trim(); if(!nt){ toast("要寫點什麼"); return; } LOGD.notes.push({ text:esc(nt), who:me2, at:now2, types:picked("lt2") }); logEdit=""; toast("加進日誌了"); }
     if(p[1]==="lsave"){ LOGD.line=esc($("ln").value.trim()); logEdit=""; toast("存好了"); }
+  }
+  if(p[0]==="pp"){ var me3=whoAmI(), now3=nowT().slice(3);
+    if(p[1]==="tab"){ prepTab=p[2]; prepZone=""; }
+    if(p[1]==="zone") prepZone=p[2]||"";
+    if(p[1]==="store") prepStore=p[2];
+    if(p[1]==="day") holiday=p[2]==="1";
+    if(p[1]==="set") prepSet=true;
+    if(p[1]==="setok") prepSet=false;
+    if(p[1]==="tog"){ prepOn[p[2]]=!prepOn[p[2]]; toast(prepOn[p[2]]?"打開了，全店都看得到這一張":"關掉了，這一張照舊用紙本"); }
+    if(p[1]==="inc"){ byId(PICK,p[2]).n++; }
+    if(p[1]==="dec"){ t=byId(PICK,p[2]); if(t.n>0) t.n--; }
+    if(p[1]==="pickdone"){ pickDone={ who:me3, at:now3 }; toast("撿完了｜"+me3+" "+now3); }
+    if(p[1]==="pickredo"){ pickDone=null; }
+    if(p[1]==="bdone"){ t=byId(PREPS,p[2]); t.done={ who:me3, at:now3 }; toast(t.name+"　備好了｜"+me3+" "+now3); }
+    if(p[1]==="bundo"){ byId(PREPS,p[2]).done=null; }
+    if(p[1]==="sdone"){ t=byId(SAUCE_TODAY,p[2]); t.done={ who:me3, at:now3 }; toast(t.name+"　做好了｜"+me3+" "+now3); }
+    if(p[1]==="sundo"){ byId(SAUCE_TODAY,p[2]).done=null; }
+    if(p[1]==="tom"){ var sn=SAUCE_LIST[+p[2]], sv=(sauceTom[sn]||0)+1; if(sv>2) delete sauceTom[sn]; else sauceTom[sn]=sv; }
+  }
+  if(p[0]==="pb"){
+    if(p[1]==="inc"){ BREAD[p[2]].have+=BREAD[p[2]].step; }
+    if(p[1]==="dec"){ BREAD[p[2]].have=Math.max(0,BREAD[p[2]].have-BREAD[p[2]].step); }
+    if(p[1]==="done"){ breadDone={ who:whoAmI(), at:nowT().slice(3) }; toast("叫好了｜"+breadDone.who+" "+breadDone.at); }
+    if(p[1]==="redo"){ breadDone=null; }
   }
   if(p[0]==="tdt"){ todoType=p[1]||""; openKey=""; }
   if(p[0]==="td"){ t=byId(TODOS,p[2]);
@@ -645,8 +674,78 @@ P.checks = function(){
       (todoL.length ? (checkTab==="food" ? whenSec("早上")+whenSec("下午") : checkTab==="weekly" ? '<p class="sec">今天（週四）要清的｜一件一個勾。沒做完的留到週五補</p>'+todoL.map(taskRow).join("") : checkTab==="monthly" ? '<p class="sec">店會那天要清的｜一件一個勾。沒做完的留著，做完才消失</p><p class="muted small">試玩版假裝今天是 12 月的店會。</p>'+todoL.map(taskRow).join("") : sec("daily","一區做完按一次")+sec("solo","一定要單獨勾")+sec("today","今天（週四）才有")+sec("confirm","值日生確認｜一件一個勾")+(checkTab==="in"&&!taskZone?'<p class="muted small">今天沒有的：冰太空漢堡到「多的」（二、五、日）、換油（一、五）。</p>':'')) : '<p class="empty">'+(taskZone?taskZone+"的都做完了。":"今天的都做完了。")+'</p>')+'</div>'+
     '<div class="card c4 done"><h3>做完的</h3>'+(doneRows ? '<div>'+doneRows+'</div>'+(isOffice()?'':'<p class="muted small">點一件可以取消打勾或換人。</p>') : '<p class="muted small">還沒有。</p>')+'</div>'+
     '<div class="card c12"><h3>衛生自主檢查 22 項</h3><p class="muted small">這一張不搬進來，照現在的做法填（店長或組長掃 QR 填的那一頁）。這裡只放一顆按鈕連過去，填的紀錄還是存在原本的地方。</p><div class="acts"><button class="btn" data-toast="試玩版：會開現在掃 QR 填的那一頁（新分頁）">開衛生自主檢查 ↗</button></div></div>'+
-    card("c12","之後會加進來的",'<p class="muted small">其他查到的表，還沒決定做不做：</p><div class="chips"><span class="chip">撿貨、備料、叫貨（填數量）</span><span class="chip">開店檢查（還沒有表）</span><span class="chip">二店、中山、敦南的值日生表</span></div><p class="muted small">設定畫面：改本店清單（店長）、改四店共用清單（辦公室），之後另外對。</p>',"later")+'</div>'+
+    card("c12","之後會加進來的",'<p class="muted small">其他查到的表，還沒決定做不做：</p><div class="chips"><span class="chip">開店檢查（還沒有表）</span><span class="chip">二店、中山、敦南的值日生表</span></div><p class="muted small">設定畫面：改本店清單（店長）、改四店共用清單（辦公室），之後另外對。</p>',"later")+'</div>'+
     think(["檢查表是另一個模組，跟店內待辦分開。（社長 12/31 決定）","第一版先做一店的五張：值日生外場、值日生內場、週清、餐點檢查、月清。（社長 12/31 決定）項目照一店現在的紙本，沒有自己編。","紙本外場那張 37 項、內場那張 34 項。照「一區做完按一次」，外場變成 12 個勾、內場 14 個勾；每一區的細項列在下面給人看。","一定要單獨勾的是我挑的：保險箱 2 萬、冷氣電扇、「多的」有關、小門有關、關瓦斯、冷凍冰箱插頭、冰箱溫度。要加要減請跟我說。","「值日生確認」是紙本最上面那幾格：客訴有沒有記、耗損有沒有記、週清做完沒。一件一個勾。","固定星期幾才有的，那天才出現：叫漢堡（二四六）、冰太空漢堡（二五日）、換油（一五）。","週清照紙本：每天的項目不一樣，一件一個勾；沒做完的留到週五補。","紙本是一張一個值日生簽名。這裡改成誰做誰按，每個勾都記名字和時間。","餐點檢查是紙本工作日誌上的那一格，早上、下午各兩個勾（餐點、飲料）。社長 12/31 說檢查不要放在門市日誌，搬來這裡。","月清照紙本：每月店會那天做，內場 6 項、外場 12 項，一件一個勾。（社長 12/31 決定放進第一版）","月清我先這樣假設：店會是哪一天由店長設定，那天這一張才有東西；沒做完的留著，直到做完或店長標不用做。不對請跟我說。","衛生自主檢查 22 項不搬進來，維持掃 QR 填，這裡放一顆按鈕連過去。等四家店都用這個系統了再談併進來。（社長 12/31 決定）","店員的手機也可以打勾。（社長 12/31 決定）店長可以標「今天不用做」。辦公室只能看。"]);
+};
+
+// ===== 撿貨備料：填數量的四張表，每張可以選開或不開（社長 12/31）。品項之後跟多店系統同一份，這裡是假資料 =====
+var PREP_TABS = [["pick","撿貨"],["prep","備料"],["sauce","做醬"],["bread","吐司漢堡"]];
+var prepOn = { pick:true, prep:true, sauce:true, bread:false }, prepTab = "pick", prepSet = false, prepZone = "", prepStore = "一店", holiday = false;
+var PICK_ZONES = ["冷凍","肉類","醬料","蔬果","耗材"];
+var PICK = [
+  ["冷凍","魚排","1 包","2 包"],["冷凍","湯圓","8 包","15 包"],["冷凍","脆薯","3 包","4 包"],["冷凍","肉餅","30 個","30 個"],["冷凍","薯餅","1 包","1 包"],
+  ["肉類","燒醬","2 包","3+1 包"],["肉類","排骨","2 包","2+1 包"],["肉類","培根","2 包","2 包"],["肉類","雞腿","4 包","5+1 包"],
+  ["醬料","薯條辣醬","3 罐","4 罐"],["醬料","凱薩醬","少於半罐就備 1","少於 1 罐就備 1"],["醬料","美乃滋","2 盒","3 盒"],["醬料","青醬","1 罐","1 罐"],
+  ["蔬果","洋蔥","1 大盒","1 大盒"],["蔬果","小黃瓜","1 中盒","1 中盒"],["蔬果","蘋果片","1 中盒","2 中盒"],["蔬果","南瓜","1 大盒","2 大盒"],
+  ["耗材","PVC 手套","1 盒","1 盒"],["耗材","保鮮膜","2 條","2 條"]
+].map(function(x,i){ return { id:"k"+i, zone:x[0], name:x[1], wd:x[2], hd:x[3], n:0 }; });
+PICK[1].n = 3; PICK[9].n = 1;
+var pickDone = null;
+var PREPS = [["蘋果片","1（半斤）","3（1.5 斤）"],["芭樂","0.5","2（1 斤）"],["番茄","1（半斤）","2（1 斤）"],["小黃瓜","0.5（半斤）","1.5（1 斤）"],["彩椒（紅黃參半）","0.5","2"],["高麗菜絲","4","5"],["南瓜（150g 一袋）","1","2"],["蒜苗","1（六兩）","2"],["蔥花","0.5（四兩）","1"],["洋蔥","1（半斤）","1 大"],["紫洋蔥","0.5（半斤）","1"],["鹹蛋","8 顆","12 顆"],["九層塔","0.5（兩兩）","1"],["綠豆芽","0.5（六兩）","1"],["朝天椒","0.5","0.5"],["蒜碎","1","1"],["小豆苗","1","1"],["洗大陸妹","4","6"]
+].map(function(x,i){ return { id:"b"+i, name:x[0], wd:x[1], hd:x[2], done:null }; });
+PREPS[5].done = { who:"阿哲", at:"12:40" }; PREPS[17].done = { who:"阿哲", at:"12:55" };
+var SAUCE_TODAY = [ { id:"s0", name:"蛋沙 40 顆", src:"每週四固定", done:{ who:"小蓁", at:"11:20" } }, { id:"s1", name:"薯條辣醬 2 桶", src:"每週四固定", done:null }, { id:"s2", name:"黃豆芽半斤", src:"每週四固定", done:null }, { id:"s3", name:"包肉餅 1 份", src:"昨天 阿哲 勾的", done:null } ];
+var SAUCE_LIST = ["薯條辣醬","凱薩醬","哇沙米美乃滋","青醬","塔塔醬","香菇醬","熊貓醬","油醋醬","鮪魚","蛋沙拉","醃首爾豬","醃黃豆芽","煮茶葉蛋","奶茶凍","包薯條","包小火腿","包豬肉片","包魚排","包肉餅","炒花生碎"];
+var sauceTom = { "鮪魚":1 };
+var BREAD = { thick:{ name:"厚片吐司", unit:"條", wd:8, hd:15, have:3, step:1, pack:1 }, thin:{ name:"薄片吐司", unit:"條", wd:20, hd:25, have:9, step:1, pack:1 }, bun:{ name:"漢堡", unit:"顆", wd:90, hd:180, have:40, step:10, pack:30 } };
+var breadDone = null;
+function prepStd(x){ return holiday ? x.hd : x.wd; }
+function breadNeed(b){ var n = Math.max(0, prepStd(b) - b.have); return Math.ceil(n / b.pack) * b.pack; }
+function stepper(pre, id, n, unit){ return '<span class="step"><button data-act="'+pre+':dec:'+id+'" aria-label="少一個">−</button><b>'+n+'</b><button data-act="'+pre+':inc:'+id+'" aria-label="多一個">＋</button>'+(unit?'<i>'+unit+'</i>':'')+'</span>'; }
+function prepPick(ro){
+  var need = PICK.filter(function(x){ return x.n>0; });
+  var sum = '<div class="card c12"><h3>今天要補的'+(need.length?'<span class="tag yellow">'+need.length+' 樣</span>':'')+'</h3>'+
+    (need.length ? '<p>'+need.map(function(x){ return x.name+' '+x.n; }).join("、")+'</p>' : '<p class="muted small">還沒有填。</p>')+
+    (pickDone ? '<p class="muted small">'+pickDone.who+' '+pickDone.at+' 撿完了。</p>'+(ro?'':'<div class="acts">'+act("還要改","pp:pickredo")+'</div>') : ro ? '<p class="muted small">今天還沒撿完。</p>' : '<div class="acts">'+act("撿完了","pp:pickdone",true)+'</div>')+'</div>';
+  var chips = '<div class="chips">'+["全部"].concat(PICK_ZONES).map(function(z){ var on = z==="全部" ? !prepZone : prepZone===z; return '<button class="chip'+(on?" on":"")+'" data-act="pp:zone:'+(z==="全部"?"":z)+'" aria-pressed="'+on+'">'+z+'</button>'; }).join("")+'</div>';
+  var rows = PICK_ZONES.filter(function(z){ return !prepZone || z===prepZone; }).map(function(z){
+    return '<p class="sec">'+z+'</p>'+PICK.filter(function(x){ return x.zone===z; }).map(function(x){
+      return '<div class="task'+(x.n>0?" need":"")+'"><span class="t">'+x.name+'<small>'+(holiday?"假日":"平日")+'該有 '+prepStd(x)+'</small></span>'+(ro||pickDone ? '<b class="qty">'+(x.n>0?"補 "+x.n:"—")+'</b>' : stepper("pp",x.id,x.n))+'</div>'; }).join(""); }).join("");
+  return sum+'<div class="card c12"><h3>一樣一樣看</h3><p class="muted small">打烊前看現場剩多少。夠的不用動，不夠的按「＋」填要補幾個。試玩版只放一部分，正式版照紙本約 75 樣。</p>'+chips+rows+'</div>';
+}
+function prepPrep(ro){
+  var todo = PREPS.filter(function(x){ return !x.done; }), done = PREPS.filter(function(x){ return x.done; });
+  return '<div class="card c12"><h3>今天備料做到哪</h3><div class="prog"><b class="num">'+done.length+'／'+PREPS.length+'</b>'+bar(Math.round(done.length/PREPS.length*100))+'</div><p class="muted small">組合、沙拉檯面補齊才開始備料。打烊前檢查物料夠不夠。</p></div>'+
+    '<div class="card c8"><h3>還沒備的'+(todo.length?'<span class="tag red">'+todo.length+'</span>':'')+'</h3>'+(todo.length ? todo.map(function(x){ return '<div class="task"><span class="t">'+x.name+'<small>'+(holiday?"假日":"平日")+'要備 '+prepStd(x)+'</small></span>'+(ro?'':'<span class="tacts">'+act("備好了","pp:bdone:"+x.id,true)+'</span>')+'</div>'; }).join("") : '<p class="empty">今天的都備好了。</p>')+'</div>'+
+    '<div class="card c4 done"><h3>備好的</h3>'+(done.length ? done.map(function(x){ return '<div class="task"><span class="t gone">'+x.name+'<small>'+x.done.who+'　'+x.done.at+'</small></span>'+(ro?'':'<span class="tacts">'+act("取消","pp:bundo:"+x.id)+'</span>')+'</div>'; }).join("") : '<p class="muted small">還沒有。</p>')+'</div>';
+}
+function prepSauce(ro){
+  var picked = Object.keys(sauceTom);
+  return '<div class="card c6"><h3>今天（週四）要做的</h3>'+SAUCE_TODAY.map(function(x){ return '<div class="task"><span class="t'+(x.done?" gone":"")+'">'+x.name+'<small>'+x.src+(x.done?'｜'+x.done.who+' '+x.done.at+' 做好了':'')+'</small></span>'+(ro?'':'<span class="tacts">'+(x.done?act("取消","pp:sundo:"+x.id):act("做好了","pp:sdone:"+x.id,true))+'</span>')+'</div>'; }).join("")+'</div>'+
+    '<div class="card c6"><h3>明天要做的'+(picked.length?'<span class="tag yellow">'+picked.length+' 樣</span>':'')+'</h3><p class="muted small">撿完貨之後來勾。按一下是 1 份，再按一下 2 份，再按一下取消。明天（週五）固定要做的：鮪魚 1 桶。</p><div class="chips">'+SAUCE_LIST.map(function(n,i){ var v = sauceTom[n]||0; return ro ? (v?'<span class="chip on">'+n+' ×'+v+'</span>':'') : '<button class="chip'+(v?" on":"")+'" data-act="pp:tom:'+i+'" aria-pressed="'+(v>0)+'">'+n+(v?' ×'+v:'')+'</button>'; }).join("")+'</div>'+(ro&&!picked.length?'<p class="muted small">還沒有勾。</p>':'')+'</div>';
+}
+function prepBread(ro){
+  var rows = ["thick","thin","bun"].map(function(k){ var b = BREAD[k], need = breadNeed(b);
+    return '<div class="task stack"><span class="t">'+b.name+'<small>'+(holiday?"假日":"平日")+'要有 '+prepStd(b)+' '+b.unit+(b.pack>1?'｜一次叫 '+b.pack+' 的倍數':'')+'</small></span><span class="calc">現在有 '+(ro||breadDone ? '<b>'+b.have+'</b> '+b.unit : stepper("pb",k,b.have,b.unit))+'<em>要叫 '+need+' '+b.unit+'</em></span></div>'; }).join("");
+  return '<div class="card c12"><h3>吐司、漢堡要叫多少</h3><p class="muted small">填現在剩多少，要叫多少會自己算。漢堡 15:00 看、16:00 前叫，今天叫明天到。有大單要另外多算。</p>'+rows+
+    (breadDone ? '<p class="muted small">'+breadDone.who+' '+breadDone.at+' 叫好了。</p>'+(ro?'':'<div class="acts">'+act("還要改","pb:redo")+'</div>') : ro ? '<p class="muted small">今天還沒叫。</p>' : '<div class="acts">'+act("叫好了","pb:done",true)+'</div>')+
+    '<p class="muted small">之後「叫貨」做好，這一張會跟那邊接在一起。</p></div>';
+}
+P.prep = function(){
+  var ro = isOffice(), open = PREP_TABS.filter(function(x){ return prepOn[x[0]]; });
+  if(!prepOn[prepTab] && open.length) prepTab = open[0][0];
+  var storeSeg = ro ? '<div class="seg">'+ALL4.map(function(st){ return '<button data-act="pp:store:'+st+'" aria-pressed="'+(prepStore===st)+'">'+st+'</button>'; }).join("")+'</div>' : '';
+  var daySeg = '<div class="seg"><button data-act="pp:day:0" aria-pressed="'+(!holiday)+'">平日</button><button data-act="pp:day:1" aria-pressed="'+holiday+'">假日</button></div>';
+  var top = head("撿貨備料", (ro?prepStore:"一店")+"｜12/31（四）", storeSeg+(role==="mgr"&&!prepSet?act("開哪幾張","pp:set"):""))+
+    status("v1","紙本上要填數量的四張：撿貨、備料、做醬、吐司漢堡。每一張可以選開或不開，開了才會出現。"+(ro?"辦公室只能看。":"你按的會記名字和時間。"));
+  var setCard = role==="mgr"&&prepSet ? '<div class="card c12 compose"><h3>一店要開哪幾張</h3><p class="muted small">沒開的那一張，店員看不到，照舊用紙本。隨時可以改。</p>'+PREP_TABS.map(function(x){ return '<div class="task"><span class="t">'+x[1]+'<small>'+(prepOn[x[0]]?"現在：開著":"現在：沒開，用紙本")+'</small></span><span class="tacts">'+act(prepOn[x[0]]?"關掉":"打開","pp:tog:"+x[0],!prepOn[x[0]])+'</span></div>'; }).join("")+'<div class="acts">'+act("好了","pp:setok",true)+'</div></div>' : '';
+  var officeCard = ro ? '<div class="card c12"><h3>哪家店開了哪幾張</h3>'+ALL4.map(function(st){ return li(st, st==="一店" ? (open.length ? open.map(function(x){ return x[1]; }).join("、") : "都沒開") : "還沒開始用"); }).join("")+'</div>' : '';
+  var why = think(["這四張是填數量的，跟打勾的檢查表不一樣，所以另外開一格「撿貨備料」。（社長 12/31 決定：第一版先做，可以選開或不開）","開或不開：我先假設由店長決定自己店要開哪幾張，辦公室看得到每家店開了哪幾張。不對請跟我說。","撿貨：系統自己帶出今天（平日或假日）該有多少，只在要補的那幾樣填數字。標準量照紙本原樣寫（像「3+1 包」「少於半罐就備 1」），要填的只有數字。","備料：紙本只寫平日、假日要備多少，沒有要填的格子，所以做成備好一樣勾一樣。","做醬：上面是今天要做的（星期幾固定的，加上昨天勾的），下面勾明天要做的，1 份或 2 份。","吐司漢堡：紙本是一個算法（該有的量減掉現在有的量），所以做成填現在剩多少、自己算要叫多少。漢堡照 30 的倍數。","右上可以切平日、假日，看標準量怎麼變。正式版會自己判斷今天是哪一種。","品項和廠商之後用多店系統那一份，不另外建一套；平日、假日的標準量先照一店紙本，之後店長可以改。（社長 12/31）試玩版都是假資料。","還沒做的：每天每樣的存貨、取貨大表（紙本另一張，一個月一張），比較複雜，先不放。"]);
+  if(ro && prepStore!=="一店") return top+'<div class="grid">'+officeCard+'<div class="card c12"><p class="empty">'+prepStore+'還沒開始用撿貨備料。</p></div></div>'+why;
+  if(!open.length) return top+'<div class="grid">'+setCard+officeCard+'<div class="card c12"><p class="empty">'+(role==="mgr"?"四張都沒開。按右上「開哪幾張」可以打開。":"店長還沒開這幾張表，先照舊用紙本。")+'</p></div></div>'+why;
+  var tabSeg = '<div class="c12 between"><div class="seg slide">'+open.map(function(x){ return '<button data-act="pp:tab:'+x[0]+'" aria-pressed="'+(prepTab===x[0])+'">'+x[1]+'</button>'; }).join("")+'</div>'+daySeg+'</div>';
+  var body = prepTab==="pick" ? prepPick(ro) : prepTab==="prep" ? prepPrep(ro) : prepTab==="sauce" ? prepSauce(ro) : prepBread(ro);
+  return top+'<div class="grid">'+setCard+officeCard+tabSeg+body+'</div>'+why;
 };
 
 // ===== 店內待辦：一條一條的事，五花八門，不分區（社長 12/31）=====
@@ -797,7 +896,7 @@ P.admin = function(){
 var ALL=["staff","mgr","office"], BOSS=["mgr","office"];
 var NAV = [
   ["",[["inbox","通知中心","v1",ALL]]],
-  ["門市運作",[["news","公告","v1",ALL],["log","門市日誌","v1",ALL],["tasks","店內待辦","v1",ALL],["checks","檢查表","v1",ALL],["orders","叫貨","later",ALL],["report","回報","later",ALL]]],
+  ["門市運作",[["news","公告","v1",ALL],["log","門市日誌","v1",ALL],["tasks","店內待辦","v1",ALL],["checks","檢查表","v1",ALL],["prep","撿貨備料","v1",ALL],["orders","叫貨","later",ALL],["report","回報","later",ALL]]],
   ["店務追蹤",[["assign","交辦事項","v1",BOSS],["inspect","門市健檢","later",BOSS]]],
   ["教育訓練",[["sop","各站 SOP","later",ALL],["handbook","員工手冊","later",ALL],["station","工作站訓練","later",ALL]]],
   ["夥伴",[["shift","班表","later",ALL],["social","夥伴圈","later",ALL],["me","我的","later",ALL]]],
@@ -847,7 +946,7 @@ document.addEventListener("click",function(e){
   if(b.dataset.theme){ theme=+b.dataset.theme; applyThewhoAmI(); render(); return; }
   if(b.dataset.big){ openBig[b.dataset.big]=openBig[b.dataset.big]===false; render(); return; }
   if(b.dataset.dev){ device=b.dataset.dev; render(); return; }
-  if(b.dataset.role){ role=b.dataset.role; openKey=""; probFor=""; composing=""; acomposing=""; newsType=""; asgType=""; tadding=false; todoType=""; taskZone=""; logEdit=""; logType=""; orderFor=""; render(); return; }
+  if(b.dataset.role){ role=b.dataset.role; openKey=""; probFor=""; composing=""; acomposing=""; newsType=""; asgType=""; tadding=false; todoType=""; taskZone=""; logEdit=""; logType=""; orderFor=""; prepSet=false; render(); return; }
   if(b.dataset.log){ logView=b.dataset.log; render(); return; }
   if(b.dataset.toast){ toast(b.dataset.toast); return; }
   page=b.dataset.go; render(); window.scrollTo(0,0);
