@@ -141,6 +141,8 @@
   .prog { display:flex; align-items:center; gap:14px; } .prog .num { font-size:30px; line-height:1.1; font-variant-numeric:tabular-nums; white-space:nowrap; } .prog .bar { flex:1 1 auto; }
   .posts { display:flex; flex-wrap:wrap; gap:8px 10px; } .post { display:grid; gap:2px; font-size:14px; } .post select, .checks select { min-height:44px; padding:0 8px; border:2px solid var(--ink); border-radius:10px; background:var(--white); font:inherit; }
   .logc h3 { display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:20px; padding-bottom:8px; border-bottom:2px solid var(--ink); margin-bottom:8px; }
+  .task .t.gone, .task .t.gone small { font-weight:400; color:var(--faint); }
+  .li .ty { flex:0 0 auto; white-space:nowrap; }
   .prow { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:6px 0; } .prow > b { margin-right:4px; }
   .pchip { display:inline-flex; align-items:center; min-height:32px; padding:2px 10px; border:1px solid var(--ink); border-radius:999px; background:var(--white); font:inherit; font-size:14px; font-weight:400; color:var(--ink); } button.pchip { cursor:pointer; }
   .pchip.none { border-style:dashed; color:#777; } .pchip.on { background:var(--ink); color:var(--white); }
@@ -341,14 +343,19 @@ function doAct(s){
   if(p[0]==="lg"){ var me2=whoAmI(), now2=nowT().slice(3);
     if(p[1]==="post"){ var k2="post:"+p[2]+":"+p[3]; logEdit = logEdit===k2 ? "" : k2; }
     if(p[1]==="pset"){ var q2=logEdit.split(":"); if(p[2]) LOGD.posts[q2[1]][q2[2]]=p[2]; else delete LOGD.posts[q2[1]][q2[2]]; logEdit=""; toast(p[2] ? q2[2]+"｜"+p[2] : q2[2]+"｜沒排"); }
-    if(p[1]==="oadd") logEdit="order"; if(p[1]==="nadd") logEdit="note"; if(p[1]==="ledit") logEdit="line"; if(p[1]==="cancel") logEdit="";
+    if(p[1]==="oadd") logEdit="order"; if(p[1]==="nadd") logEdit="note"; if(p[1]==="ledit") logEdit="line"; if(p[1]==="cancel"){ logEdit=""; orderFor=""; }
+    if(p[1]==="oadd") orderFor="";
+    if(p[1]==="got"){ byId(ARRIVE,p[2]).got={ who:me2, at:now2 }; toast("收到了｜"+me2+" "+now2); }
+    if(p[1]==="order"){ logEdit="order"; orderFor=p[2]; }
+    if(p[1]==="needadd") logEdit="need";
+    if(p[1]==="needsave"){ var nq=$("nq").value.trim(); if(!nq){ toast("要寫什麼東西要叫"); return; } NEED.push({ id:"q"+(++needSeq), vendor:"", item:esc(nq), src:me2+" 今天提的" }); logEdit=""; toast("加進去了"); }
     if(p[1]==="type") logType=p[2]||"";
     if(p[1]==="psave"){ ["am","pm"].forEach(function(k){ POSTS[k].forEach(function(st,i){ var v=$("ps_"+k+"_"+i).value; if(v) LOGD.posts[k][st]=v; else delete LOGD.posts[k][st]; }); }); logEdit=""; toast("各站存好了"); }
     if(p[1]==="food"){ LOGD.food[p[2]]={ who:me2, at:now2 }; toast("確認了｜"+me2+" "+now2); }
     if(p[1]==="unfood"){ LOGD.food[p[2]]=null; toast("取消了"); }
     if(p[1]==="osave"){ var ov=$("ov").value.trim(), oi=$("oi").value.trim(), oa=$("oa").value.trim(); if(!ov||!oi){ toast("要寫哪家廠商、叫了什麼"); return; }
-      LOGD.orders.push({ vendor:esc(ov), item:esc(oi), arrive:esc(oa)||"沒寫哪天", from:me2, to:$("ot").value, at:now2 }); logEdit=""; toast("加進日誌了"); }
-    if(p[1]==="nsave"){ var nt=$("nt").value.trim(); if(!nt){ toast("要寫點什麼"); return; } LOGD.notes.push({ text:esc(nt), who:me2, at:now2 }); logEdit=""; toast("加進日誌了"); }
+      LOGD.orders.push({ vendor:esc(ov), item:esc(oi), arrive:esc(oa)||"沒寫哪天", from:me2, to:$("ot").value, at:now2 }); if(orderFor){ byId(NEED,orderFor).done={ who:me2, at:now2 }; orderFor=""; } logEdit=""; toast("加進日誌了"); }
+    if(p[1]==="nsave"){ var nt=$("nt").value.trim(); if(!nt){ toast("要寫點什麼"); return; } LOGD.notes.push({ text:esc(nt), who:me2, at:now2, types:picked("lt2") }); logEdit=""; toast("加進日誌了"); }
     if(p[1]==="lsave"){ LOGD.line=esc($("ln").value.trim()); logEdit=""; toast("存好了"); }
   }
   if(p[0]==="tdt"){ todoType=p[1]||""; openKey=""; }
@@ -461,13 +468,27 @@ var LOGD = {
   notes: [ { text:"明天元旦 13:00 打烊，告示已貼門口", who:"阿寶", at:"09:10" }, { text:"紅茶剩半桶，明天早班記得煮", who:"小雨", at:"14:10" } ],
   line: "大單順利，冷飲機明天修，一件客訴已處理。"
 };
-var logEdit = "", logType = "";
+var logEdit = "", logType = "", orderFor = "";
+var ARRIVE = [ { id:"r1", vendor:"麵包廠", item:"吐司 8 條", by:"阿凱 昨天叫的" }, { id:"r2", vendor:"蛋商", item:"蛋 10 盤", by:"阿寶 12/29 叫的", got:{ who:"阿凱", at:"06:20" } } ];
+var NEED = [ { id:"q1", vendor:"麵包廠", item:"漢堡", src:"固定｜每週二、四、六", done:{ who:"阿凱", at:"10:32" } }, { id:"q2", vendor:"", item:"煉乳", src:"小雨 昨天說剩一罐" }, { id:"q3", vendor:"菜商", item:"生菜、高麗菜", src:"固定｜每天" } ];
+var needSeq = 3;
+function logGoods(){
+  var ro = isOffice(), nA = ARRIVE.filter(function(a){ return !a.got; }).length, nN = NEED.filter(function(n){ return !n.done; }).length;
+  var arr = ARRIVE.map(function(a){ return '<div class="task"><span class="t'+(a.got?" gone":"")+'">'+a.vendor+'｜'+a.item+'<small>'+a.by+(a.got?'｜'+a.got.who+' '+a.got.at+' 收到':'')+'</small></span>'+(ro||a.got?'':'<span class="tacts">'+act("到了","lg:got:"+a.id,true)+'</span>')+'</div>'; }).join("");
+  var need = NEED.map(function(n){ return '<div class="task"><span class="t'+(n.done?" gone":"")+'">'+n.item+(n.vendor?'｜'+n.vendor:'')+'<small>'+n.src+(n.done?'｜'+n.done.who+' '+n.done.at+' 叫好了':'')+'</small></span>'+(ro||n.done?'':'<span class="tacts">'+act("叫好了","lg:order:"+n.id,true)+'</span>')+'</div>'; }).join("");
+  var add = ro ? '' : logEdit==="need" ? '<div class="compose"><label class="field"><b>什麼東西要叫</b><input id="nq" type="text" placeholder="例如：煉乳剩一罐"></label><div class="acts">'+act("加進去","lg:needsave",true)+act("先不加","lg:cancel")+'</div></div>' : '<div class="acts">'+act("提一樣要叫的","lg:needadd")+'</div>';
+  return '<div class="card c6 logc"><h3>今天會到的貨'+(nA?'<span class="tag yellow">還有 '+nA+' 樣沒到</span>':'<span class="tag cyan">都到了</span>')+'</h3>'+(arr||'<p class="muted small">今天沒有。</p>')+'</div>'+
+    '<div class="card c6 logc"><h3>今天要叫的貨'+(nN?'<span class="tag yellow">還有 '+nN+' 樣沒叫</span>':'<span class="tag cyan">都叫了</span>')+'</h3>'+need+(logEdit==="order"&&orderFor?logOrderForm():'')+add+'</div>';
+}
+function logOrderForm(){ var n = orderFor ? byId(NEED,orderFor) : null;
+  return '<div class="compose"><label class="field"><b>哪家廠商</b><input id="ov" type="text" placeholder="例如：麵包廠" value="'+(n?n.vendor:'')+'"></label><label class="field"><b>叫了什麼、多少</b><input id="oi" type="text" placeholder="例如：漢堡 60 個" value="'+(n?n.item+' ':'')+'"></label><label class="field"><b>什麼時候到</b><input id="oa" type="text" placeholder="例如：1/2（六）"></label><div class="field"><b>交給誰</b><div class="checks"><select id="ot"><option>明天早班</option>'+CREW.map(function(x){ return '<option>'+x+'</option>'; }).join("")+'</select></div></div><div class="acts">'+act("寫進日誌","lg:osave",true)+act("先不寫","lg:cancel")+'</div></div>'; }
 function logEvents(){
   var ev = EV0.slice(), nm = { out:"值日生外場", in:"值日生內場", weekly:"週清", food:"餐點檢查" };
   TASKS.forEach(function(t){ if(t.done) ev.push([t.done.at,"檢查表","cyan",t.name,t.done.who+"｜"+nm[t.list]]); });
   TODOS.forEach(function(t){ if(t.done) ev.push([t.done.at,"待辦","cyan",t.name,t.done.who+"｜店內待辦"]); });
   LOGD.orders.forEach(function(o){ ev.push([o.at,"叫貨","pink",o.vendor+"｜"+o.item,o.from+" 交給 "+o.to+"｜"+o.arrive+" 到"]); });
-  LOGD.notes.forEach(function(n){ ev.push([n.at,"留言","",n.text,n.who+" 寫的"]); });
+  LOGD.notes.forEach(function(n){ ev.push([n.at,"留言","",n.text+(n.types&&n.types.length?' <span class="tys">'+n.types.map(function(x){ return '<i class="ty">'+x+'</i>'; }).join("")+'</span>':''),n.who+" 寫的"]); });
+  ARRIVE.forEach(function(a){ if(a.got) ev.push([a.got.at,"到貨","pink",a.vendor+"｜"+a.item,a.got.who+" 收到"]); });
   return ev.sort(function(a,b){ return a[0]<b[0] ? -1 : 1; });
 }
 function logPosts(){
@@ -481,9 +502,9 @@ function logPosts(){
     return line; }).join("")+(ro?'':'<p class="muted small">點一站就可以換人。</p>')+'</div>';
 }
 function logForm(){
-  if(logEdit==="order") return '<div class="compose"><label class="field"><b>哪家廠商</b><input id="ov" type="text" placeholder="例如：麵包廠"></label><label class="field"><b>叫了什麼、多少</b><input id="oi" type="text" placeholder="例如：漢堡 60 個"></label><label class="field"><b>什麼時候到</b><input id="oa" type="text" placeholder="例如：1/2（六）"></label><div class="field"><b>交給誰</b><div class="checks"><select id="ot"><option>明天早班</option>'+CREW.map(function(n){ return '<option>'+n+'</option>'; }).join("")+'</select></div></div><div class="acts">'+act("寫進日誌","lg:osave",true)+act("先不寫","lg:cancel")+'</div></div>';
-  if(logEdit==="note") return '<div class="compose"><label class="field"><b>要寫什麼</b><input id="nt" type="text" placeholder="例如：紅茶剩半桶，明天早班記得煮"></label><div class="acts">'+act("寫進日誌","lg:nsave",true)+act("先不寫","lg:cancel")+'</div></div>';
-  return isOffice() ? '' : '<div class="acts">'+act("寫一筆","lg:nadd",true)+act("記叫貨","lg:oadd")+'</div>';
+  if(logEdit==="order" && !orderFor) return logOrderForm();
+  if(logEdit==="note") return '<div class="compose"><label class="field"><b>要寫什麼</b><input id="nt" type="text" placeholder="例如：紅茶剩半桶，明天早班記得煮"></label>'+typePick("lt2",[]).replace("哪一類（可以選不只一個）","哪一類（可以不選）")+'<div class="acts">'+act("寫進日誌","lg:nsave",true)+act("先不寫","lg:cancel")+'</div></div>';
+  return isOffice() || logEdit==="order" ? '' : '<div class="acts">'+act("寫一筆","lg:nadd",true)+act("記叫貨","lg:oadd")+'</div>';
 }
 P.log = function(){
   var seg='<div class="seg"><button data-log="day" aria-pressed="'+(logView==="day")+'">今天</button><button data-log="week" aria-pressed="'+(logView==="week")+'">這一週</button></div>';
@@ -492,7 +513,8 @@ P.log = function(){
     var all = logEvents(), kinds = []; all.forEach(function(e){ if(kinds.indexOf(e[1])<0) kinds.push(e[1]); });
     var ev = all.filter(function(e){ return !logType || e[1]===logType; });
     body='<div class="grid">'+
-      '<div class="card c12 logc"><h3>上一班留給今天的<span class="tag cyan">2 則</span></h3>'+li("煉乳剩一罐，今天要叫","留言｜小雨　昨天 14:05")+li("麵包廠｜吐司 8 條，今天到","叫貨｜阿凱 昨天叫的，交給今天早班")+'</div>'+
+      '<div class="card c12 logc"><h3>上一班留給今天的<span class="tag cyan">2 則</span></h3>'+li("煉乳剩一罐，今天要叫","小雨　昨天 14:05")+li("冷飲機右邊出水變慢，先用左邊","阿哲　昨天 13:50",'<i class="ty">店鋪項目</i>')+'</div>'+
+      logGoods()+
       logPosts()+
       '<div class="card c12 logc"><h3>12/31（四）發生的事</h3><p class="muted small">店裡今天做了什麼，會自己照時間排在這裡。有事要讓大家知道，就寫一筆。</p>'+logForm()+'<div class="chips">'+["全部"].concat(kinds).map(function(k){ var on = k==="全部" ? !logType : logType===k; return '<button class="chip'+(on?" on":"")+'" data-act="lg:type:'+(k==="全部"?"":k)+'" aria-pressed="'+on+'">'+k+'</button>'; }).join("")+'</div><div class="tl">'+
       ev.map(function(e){ return '<div class="ev"><time>'+e[0]+'</time><span><span class="tag '+e[2]+'">'+e[1]+'</span></span><span>'+e[3]+'<small>'+e[4]+'</small></span></div>'; }).join("")+'</div></div></div>';
@@ -503,7 +525,7 @@ P.log = function(){
       card("c6","這週的好事",li("大單 30 份準時出餐","12/31")+li("客人稱讚：小安 很親切","12/29")+li("草莓 飲料站考核通過","12/28"))+'</div>';
   }
   return head("門市日誌", isOffice()?"":"一店｜12/31（四）", storePick()+seg)+status("later","看店裡今天發生什麼事的地方。大部分會自己排進來；有話要留、有叫貨，就寫一筆。"+(isOffice()?"辦公室只能看。":"誰寫的都會記名字和時間。"))+body+
-    think(["門市日誌是看店裡今天發生什麼事的地方，不放檢查。（社長 12/31 決定）餐點檢查搬到「檢查表」。","最上面「上一班留給今天的」：昨天寫的留言、今天會到的貨，一上班先看這裡。","「今天各站是誰」：早班、午班各一排小標籤，點一站就換人。之後班表做好可以自動帶進來。","「發生的事」照時間排：檢查表打勾、店內待辦做完、公告、回報，都會自己進來，不用寫。可以點類型只看一類。","要自己寫的只有兩種：「寫一筆」（一句話，給今天的人和下一班看）、「記叫貨」（哪家廠商、叫了什麼多少、什麼時候到、交給誰）。寫完就排進時間線。","紙本最上面的總餐數、客單價、營業額不放，日結已經有了。","「今天一句話」和「今天的數字」拿掉了。（社長 12/31：看不出意義）","辦公室只能看，可以切四家店。","先沒放進來的：紙本每個人下班前的「閱畢簽名」、留位和電話訂餐、今日備料、玻璃那一格。"]);
+    think(["門市日誌是看店裡今天發生什麼事的地方，不放檢查。（社長 12/31 決定）餐點檢查搬到「檢查表」。","最上面「上一班留給今天的」：昨天寫的留言，一上班先看這裡。","「今天會到的貨」：之前記的叫貨，到貨日是今天的會自己列出來；收到按「到了」，記名字和時間。（社長 12/31 要的）","「今天要叫的貨」有兩種來源：固定的（例如漢堡每週二四六，之後在設定裡排）、有人提的（「提一樣要叫的」）。叫完按「叫好了」，填數量和哪天到，那天就會出現在「今天會到的貨」。（社長 12/31 要的）","「寫一筆」可以選哪一類，跟公告同一套 14 種，可以不選。（社長 12/31 決定）","「今天各站是誰」：早班、午班各一排小標籤，點一站就換人。之後班表做好可以自動帶進來。","「發生的事」照時間排：檢查表打勾、店內待辦做完、公告、回報，都會自己進來，不用寫。可以點類型只看一類。","要自己寫的只有兩種：「寫一筆」（一句話，給今天的人和下一班看）、「記叫貨」（哪家廠商、叫了什麼多少、什麼時候到、交給誰）。寫完就排進時間線。","紙本最上面的總餐數、客單價、營業額不放，日結已經有了。","「今天一句話」和「今天的數字」拿掉了。（社長 12/31：看不出意義）","辦公室只能看，可以切四家店。","先沒放進來的：紙本每個人下班前的「閱畢簽名」、留位和電話訂餐、今日備料、玻璃那一格。"]);
 };
 
 // ===== 檢查表：每天、每週固定要做的（紙本檢查表搬上來）。跟「店內待辦」是兩回事（社長 12/31）=====
@@ -787,7 +809,7 @@ document.addEventListener("click",function(e){
   if(b.dataset.theme){ theme=+b.dataset.theme; applyThewhoAmI(); render(); return; }
   if(b.dataset.big){ openBig[b.dataset.big]=openBig[b.dataset.big]===false; render(); return; }
   if(b.dataset.dev){ device=b.dataset.dev; render(); return; }
-  if(b.dataset.role){ role=b.dataset.role; openKey=""; probFor=""; composing=""; acomposing=""; newsType=""; asgType=""; tadding=false; todoType=""; taskZone=""; logEdit=""; logType=""; render(); return; }
+  if(b.dataset.role){ role=b.dataset.role; openKey=""; probFor=""; composing=""; acomposing=""; newsType=""; asgType=""; tadding=false; todoType=""; taskZone=""; logEdit=""; logType=""; orderFor=""; render(); return; }
   if(b.dataset.log){ logView=b.dataset.log; render(); return; }
   if(b.dataset.toast){ toast(b.dataset.toast); return; }
   page=b.dataset.go; render(); window.scrollTo(0,0);
