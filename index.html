@@ -138,6 +138,8 @@
   .phone .task.two { flex-wrap:wrap; } .phone .task.two .tacts { flex:1 1 100%; } .phone .task.two .tacts .btn { flex:1 1 auto; }
   .sec { margin-top:12px; font-size:15px; font-weight:700; color:var(--faint); }
   .prog { display:flex; align-items:center; gap:14px; } .prog .num { font-size:30px; line-height:1.1; font-variant-numeric:tabular-nums; white-space:nowrap; } .prog .bar { flex:1 1 auto; }
+  .posts { display:flex; flex-wrap:wrap; gap:8px 10px; } .post { display:grid; gap:2px; font-size:14px; } .post select, .checks select { min-height:44px; padding:0 8px; border:2px solid var(--ink); border-radius:10px; background:var(--white); font:inherit; }
+  .pchip { display:inline-block; margin:0 6px 6px 0; padding:2px 10px; border:1px solid var(--ink); border-radius:999px; background:var(--white); font-weight:400; } .pchip i { font-style:normal; font-weight:700; margin-right:6px; }
   .fold { display:flex; align-items:center; gap:8px; width:100%; min-height:50px; margin-top:8px; padding:0; border:0; border-top:2px solid var(--ink); background:transparent; font-weight:700; text-align:left; } .fold em { margin-left:auto; font-style:normal; color:var(--faint); }
   .done .row .t { font-weight:400; color:var(--soft); }
   /* 真的用手機開的時候：整個畫面就是手機版，不畫外框，也不用選「電腦／手機」 */
@@ -330,6 +332,17 @@ function doAct(s){
     if(p[1]==="store"){ taskStore=p[2]; openKey=""; }
     if(p[1]==="tab"){ checkTab=p[2]; taskZone=""; openKey=""; }
   }
+  if(p[0]==="lg"){ var me2=whoAmI(), now2=nowT().slice(3);
+    if(p[1]==="pedit") logEdit="posts"; if(p[1]==="oadd") logEdit="order"; if(p[1]==="nadd") logEdit="note"; if(p[1]==="ledit") logEdit="line"; if(p[1]==="cancel") logEdit="";
+    if(p[1]==="type") logType=p[2]||"";
+    if(p[1]==="psave"){ ["am","pm"].forEach(function(k){ POSTS[k].forEach(function(st,i){ var v=$("ps_"+k+"_"+i).value; if(v) LOGD.posts[k][st]=v; else delete LOGD.posts[k][st]; }); }); logEdit=""; toast("各站存好了"); }
+    if(p[1]==="food"){ LOGD.food[p[2]]={ who:me2, at:now2 }; toast("確認了｜"+me2+" "+now2); }
+    if(p[1]==="unfood"){ LOGD.food[p[2]]=null; toast("取消了"); }
+    if(p[1]==="osave"){ var ov=$("ov").value.trim(), oi=$("oi").value.trim(), oa=$("oa").value.trim(); if(!ov||!oi){ toast("要寫哪家廠商、叫了什麼"); return; }
+      LOGD.orders.push({ vendor:esc(ov), item:esc(oi), arrive:esc(oa)||"沒寫哪天", from:me2, to:$("ot").value, at:now2 }); logEdit=""; toast("加進日誌了"); }
+    if(p[1]==="nsave"){ var nt=$("nt").value.trim(); if(!nt){ toast("要寫提醒什麼"); return; } LOGD.notes.push({ text:esc(nt), who:me2, at:now2 }); logEdit=""; toast("加進日誌了"); }
+    if(p[1]==="lsave"){ LOGD.line=esc($("ln").value.trim()); logEdit=""; toast("存好了"); }
+  }
   if(p[0]==="tdt"){ todoType=p[1]||""; openKey=""; }
   if(p[0]==="td"){ t=byId(TODOS,p[2]);
     if(p[1]==="done"){ t.done={ who:whoAmI(), at:nowT().slice(3) }; toast("做完了｜"+whoAmI()+" "+t.done.at); }
@@ -422,35 +435,74 @@ P.news = function(){
     think(["一張清單，新的在上面。點一則就在原地展開全文，當場按「我看過了」，按過會寫幾點看的。","店員只看得到給全部人的；「只給店長」的店員完全看不到，也找不到。","店長看得到自己店幾個人看過、誰還沒看；辦公室一家店一列。辦公室自己不用按「我看過了」。","寫公告：店長固定發給自己店的全部人；辦公室要選店、選「全部的人」或「只給店長」，沒選不能發。發布前會先給你看一次會發給誰。","店長和辦公室都可以勾「特別叮囑」，會放在公告最上面和店裡平板最上面。（社長 12/31 決定）只給店長的不能當特別叮囑。","「複製到 LINE」會提醒該貼到店內群組還是店長群組。","撤回：辦公室可以撤回任何一則，店長只能撤回自己發的。LINE 裡貼過的要自己收回。","每一則有類型，照 Notion 好初公布欄的 14 種，可以不只一類；清單上面可以點類型只看那一類。寫公告時一定要選。（社長 12/31 決定）","先沒放進來的：存草稿、重新通知、要按收到或填數字的回覆、放照片。"]);
 };
 
-var EV = [
-  ["06:10","待辦","cyan","開店檢查做完了","阿凱｜之後才有開店檢查"],
+// ===== 門市日誌：上面是要填的格子，下面是自動排的時間線（社長 12/31：兩個都要）=====
+var EV0 = [
   ["07:10","公告","purple","今天 11 點有大單 30 份，飲料先做","店長 阿寶 的特別叮囑"],
   ["09:40","回報","yellow","設備維修：冷飲機右邊出水變慢","阿哲｜已通知廠商，明天上午來"],
-  ["10:30","待辦","cyan","叫漢堡","阿凱 做完"],
   ["11:25","大單","pink","30 份外送大單出餐完成","準時出餐，飲料 10:20 就備好"],
   ["12:50","回報","yellow","客訴：內用等太久","小安｜已道歉並招待一杯紅茶，店長已知道"],
-  ["13:30","回報","yellow","食材報廢：吐司邊 12 片","小美"],
-  ["14:10","交班","","紅茶剩半桶，明天早班記得煮","小雨 留給明天早班"],
-  ["14:25","待辦","cyan","打烊檢查 15／15 全部做完","最後一項：店門和小門鎖好（阿凱）"]
+  ["13:30","回報","yellow","食材報廢：吐司邊 12 片","小美"]
 ];
+var POSTS = { am:["煎","組","控","預/醬","包","飲","櫃","外","多","辦"], pm:["煎","組","控","飲","櫃","外","多","備","辦"] };
+var FOODS = [["a1","早上","醬料試吃沒問題、肉類沒異味、蔬果沒出水變色"],["a2","早上","飲料試喝沒問題"],["p1","下午","醬料試吃沒問題、肉類沒異味、蔬果沒出水變色"],["p2","下午","飲料試喝沒問題"]];
+var LOGD = {
+  posts: { am:{ "煎":"阿凱","組":"阿哲","控":"阿寶","預/醬":"小蓁","包":"阿樂","飲":"小美","櫃":"小安","外":"小雨" }, pm:{ "煎":"阿凱","組":"阿哲","飲":"小美","櫃":"小安" } },
+  food: { a1:{who:"阿寶",at:"06:40"}, a2:{who:"小美",at:"06:45"}, p1:null, p2:null },
+  orders: [ { vendor:"麵包廠", item:"漢堡 60 個", arrive:"1/2（六）", from:"阿凱", to:"明天早班", at:"10:32" } ],
+  notes: [ { text:"明天元旦 13:00 打烊，告示已貼門口", who:"阿寶", at:"09:10" }, { text:"紅茶剩半桶，明天早班記得煮", who:"小雨", at:"14:10" } ],
+  line: "大單順利，冷飲機明天修，一件客訴已處理。"
+};
+var logEdit = "", logType = "";
+function logEvents(){
+  var ev = EV0.slice(), nm = { out:"值日生外場", in:"值日生內場", weekly:"週清" };
+  TASKS.forEach(function(t){ if(t.done) ev.push([t.done.at,"檢查表","cyan",t.name,t.done.who+"｜"+nm[t.list]]); });
+  TODOS.forEach(function(t){ if(t.done) ev.push([t.done.at,"待辦","cyan",t.name,t.done.who+"｜店內待辦"]); });
+  FOODS.forEach(function(f){ var d=LOGD.food[f[0]]; if(d) ev.push([d.at,"餐點檢查","",f[1]+"｜"+f[2],d.who+" 確認"]); });
+  LOGD.orders.forEach(function(o){ ev.push([o.at,"叫貨","pink",o.vendor+"｜"+o.item,o.from+" 交給 "+o.to+"｜"+o.arrive+" 到"]); });
+  LOGD.notes.forEach(function(n){ ev.push([n.at,"提醒","",n.text,n.who+" 寫的"]); });
+  return ev.sort(function(a,b){ return a[0]<b[0] ? -1 : 1; });
+}
+function logFill(){
+  var ro = isOffice(), h = '';
+  // 各站是誰
+  h += '<p class="sec">各站是誰</p>';
+  if(logEdit==="posts") h += ["am","pm"].map(function(k){ return '<p class="small"><b>'+(k==="am"?"早班":"午班")+'</b></p><div class="posts">'+POSTS[k].map(function(st,i){ return '<label class="post"><b>'+st+'</b><select id="ps_'+k+'_'+i+'"><option value="">沒排</option>'+CREW.map(function(n){ return '<option'+(LOGD.posts[k][st]===n?' selected':'')+'>'+n+'</option>'; }).join("")+'</select></label>'; }).join("")+'</div>'; }).join("")+'<div class="acts">'+act("存好","lg:psave",true)+act("先不改","lg:cancel")+'</div>';
+  else h += ["am","pm"].map(function(k){ var l = POSTS[k].filter(function(st){ return LOGD.posts[k][st]; }); return '<p class="small"><b>'+(k==="am"?"早班":"午班")+'</b>　'+(l.length ? l.map(function(st){ return '<span class="pchip"><i>'+st+'</i>'+LOGD.posts[k][st]+'</span>'; }).join("") : '<span class="muted">還沒填</span>')+'</p>'; }).join("")+(ro?'':'<div class="acts">'+act("改各站是誰","lg:pedit")+'</div>');
+  // 餐點檢查
+  h += '<p class="sec">餐點檢查｜早上、下午各一次</p>'+FOODS.map(function(f){ var d=LOGD.food[f[0]];
+    return '<div class="task"><span class="t">'+f[1]+'｜'+f[2]+(d?'<small>'+d.who+'　'+d.at+' 確認</small>':'')+'</span>'+(ro?(d?'':'<span class="tag yellow">還沒</span>'):'<span class="tacts">'+(d?act("取消","lg:unfood:"+f[0]):act("確認了","lg:food:"+f[0],true))+'</span>')+'</div>'; }).join("");
+  // 叫貨交接
+  h += '<p class="sec">叫貨交接</p>'+(LOGD.orders.length ? LOGD.orders.map(function(o){ return li(o.vendor+"｜"+o.item, o.arrive+" 到｜"+o.from+" 交給 "+o.to+"｜"+o.at+" 寫的"); }).join("") : '<p class="muted small">今天還沒有。</p>');
+  if(logEdit==="order") h += '<div class="compose"><label class="field"><b>哪家廠商</b><input id="ov" type="text" placeholder="例如：麵包廠"></label><label class="field"><b>叫了什麼、多少</b><input id="oi" type="text" placeholder="例如：漢堡 60 個"></label><label class="field"><b>什麼時候到</b><input id="oa" type="text" placeholder="例如：1/2（六）"></label><div class="field"><b>交給誰</b><div class="checks"><select id="ot"><option>明天早班</option>'+CREW.map(function(n){ return '<option>'+n+'</option>'; }).join("")+'</select></div></div><div class="acts">'+act("加進日誌","lg:osave",true)+act("先不加","lg:cancel")+'</div></div>';
+  else if(!ro) h += '<div class="acts">'+act("加一筆叫貨","lg:oadd")+'</div>';
+  // 提醒事項
+  h += '<p class="sec">提醒事項｜給今天的人和下一班看</p>'+(LOGD.notes.length ? LOGD.notes.map(function(n){ return li(n.text, n.who+"　"+n.at); }).join("") : '<p class="muted small">今天還沒有。</p>');
+  if(logEdit==="note") h += '<div class="compose"><label class="field"><b>要提醒什麼</b><input id="nt" type="text" placeholder="例如：紅茶剩半桶，明天早班記得煮"></label><div class="acts">'+act("加進日誌","lg:nsave",true)+act("先不加","lg:cancel")+'</div></div>';
+  else if(!ro) h += '<div class="acts">'+act("寫一則提醒","lg:nadd")+'</div>';
+  return h;
+}
 P.log = function(){
   var seg='<div class="seg"><button data-log="day" aria-pressed="'+(logView==="day")+'">今天</button><button data-log="week" aria-pressed="'+(logView==="week")+'">這一週</button></div>';
   var body;
   if(logView==="day"){
-    body='<div class="grid"><div class="card c8"><h3>12/31（四）發生的事</h3><div class="chips"><span class="chip on">全部</span><span class="chip">待辦</span><span class="chip">公告</span><span class="chip">回報</span><span class="chip">交班</span><span class="chip">大單</span></div><div class="tl">'+
-      EV.map(function(e){ return '<div class="ev"><time>'+e[0]+'</time><span><span class="tag '+e[2]+'">'+e[1]+'</span></span><span>'+e[3]+'<small>'+e[4]+'</small></span></div>'; }).join("")+'</div></div>'+
+    var all = logEvents(), kinds = []; all.forEach(function(e){ if(kinds.indexOf(e[1])<0) kinds.push(e[1]); });
+    var ev = all.filter(function(e){ return !logType || e[1]===logType; });
+    var chk = TASKS.filter(function(t){ return !t.skip; }), foodN = FOODS.filter(function(f){ return LOGD.food[f[0]]; }).length;
+    var lineCard = logEdit==="line" ? '<label class="field"><b>今天一句話</b><input id="ln" type="text" value="'+LOGD.line+'"></label><div class="acts">'+act("存好","lg:lsave",true)+act("先不改","lg:cancel")+'</div>' : '<p>'+(LOGD.line||'<span class="muted">店長還沒寫。</span>')+'</p><p class="muted small">店長 阿寶 寫的</p>'+(role==="mgr"?'<div class="acts">'+act("改今天一句話","lg:ledit")+'</div>':'');
+    body='<div class="grid"><div class="card c8"><h3>今天要填的</h3>'+logFill()+'</div>'+
       '<div class="c4" style="display:grid;gap:16px;align-content:start">'+
-      card("","今天一句話",'<p>大單順利，冷飲機明天修，一件客訴已處理。</p><p class="muted small">店長 阿寶 寫的'+(role==="mgr"?'　'+'</p><p>'+btn("改今天的小結"):'')+'</p>')+
-      card("","今天的數字",li("店內待辦","",'<b>15／15</b>')+li("回報","",'<b>3 件</b>')+li("公告看過","",'<b>6／8 人</b>')+li("交班留言","",'<b>1 則</b>'))+
-      card("","留一句給下一班",'<p class="muted small">寫給明天早班的人看。</p><p>'+btn("寫交班留言",true)+'</p>')+'</div></div>';
+      card("","今天一句話",lineCard)+
+      card("","今天的數字",li("檢查表","",'<b>'+chk.filter(function(t){ return t.done; }).length+'／'+chk.length+'</b>')+li("店內待辦還沒做","",'<b>'+TODOS.filter(function(t){ return !t.done&&!t.skip; }).length+' 件</b>')+li("餐點檢查","",'<b>'+foodN+'／4</b>')+li("叫貨交接","",'<b>'+LOGD.orders.length+' 筆</b>')+li("回報","",'<b>3 件</b>'))+'</div>'+
+      '<div class="card c12"><h3>12/31（四）發生的事｜自動排的，不用寫</h3><div class="chips">'+["全部"].concat(kinds).map(function(k){ var on = k==="全部" ? !logType : logType===k; return '<button class="chip'+(on?" on":"")+'" data-act="lg:type:'+(k==="全部"?"":k)+'" aria-pressed="'+on+'">'+k+'</button>'; }).join("")+'</div><div class="tl">'+
+      ev.map(function(e){ return '<div class="ev"><time>'+e[0]+'</time><span><span class="tag '+e[2]+'">'+e[1]+'</span></span><span>'+e[3]+'<small>'+e[4]+'</small></span></div>'; }).join("")+'</div></div></div>';
   } else {
-    var d=[["一","12/28","14／14","1","人手剛好，平順"],["二","12/29","15／15","2","換油延到週五"],["三","12/30","13／15","0","煎台收尾沒做，已提醒"],["四","12/31","15／15","3","大單順利，冷飲機報修"],["五","1/1","—","—","元旦，13:00 打烊"],["六","1/2","—","—",""],["日","1/3","—","—",""]];
-    body='<div class="grid"><div class="card c12"><h3>這一週　12/28–1/3</h3><div class="days">'+d.map(function(x,i){ return '<div class="day'+(i===3?" on":"")+'"><b>'+x[0]+'　'+x[1]+'</b><span>待辦 '+x[2]+'</span><span>回報 '+x[3]+' 件</span><span class="muted">'+x[4]+'</span></div>'; }).join("")+'</div></div>'+
+    var d=[["一","12/28","26／26","1","人手剛好，平順"],["二","12/29","27／27","2","換油延到週五"],["三","12/30","25／27","0","煎台收尾沒做，已提醒"],["四","12/31","做到一半","3","大單順利，冷飲機報修"],["五","1/1","—","—","元旦，13:00 打烊"],["六","1/2","—","—",""],["日","1/3","—","—",""]];
+    body='<div class="grid"><div class="card c12"><h3>這一週　12/28–1/3</h3><div class="days">'+d.map(function(x,i){ return '<div class="day'+(i===3?" on":"")+'"><b>'+x[0]+'　'+x[1]+'</b><span>檢查表 '+x[2]+'</span><span>回報 '+x[3]+' 件</span><span class="muted">'+x[4]+'</span></div>'; }).join("")+'</div></div>'+
       card("c6","這週要注意的",li("冷飲機右邊出水變慢","12/31 報修，還沒修好",'<span class="tag yellow">處理中</span>')+li("煎台收尾 12/30 沒做","這週第 1 次",'<span class="tag">已提醒</span>')+li("客訴：內用等太久","12/31｜已處理",'<span class="tag">結案</span>'))+
       card("c6","這週的好事",li("大單 30 份準時出餐","12/31")+li("客人稱讚：小安 很親切","12/29")+li("草莓 飲料站考核通過","12/28"))+'</div>';
   }
-  return head("門市日誌", isOffice()?"":"一店", storePick()+seg)+status("later","把店裡每天發生的事排成一條時間線，很快看完今天或這一週。內容多半是其他模組自動帶進來的，不用另外寫。")+body+
-    think(["門市日誌是「看」的地方：待辦做完、公告、回報、交班留言、大單，自動排進時間線。","要自己寫的只有兩樣：交班留言（任何人）、今天一句話（店長）。","可以切「今天」和「這一週」；辦公室可以切四家店。","店員看得到自己店的日誌；跟人事、金額有關的不會出現在這裡。"]);
+  return head("門市日誌", isOffice()?"":"一店｜12/31（四）", storePick()+seg)+status("later","上面是每天要填的四格（照一店紙本日誌挑的），下面是自動排出來的時間線。"+(isOffice()?"辦公室只能看。":"誰填的都會記名字和時間。"))+body+
+    think(["門市日誌兩個都要：上面是要填的格子，下面是自動排的時間線。（社長 12/31 決定）","要填的只留其他地方沒有的四格：各站是誰、餐點檢查、叫貨交接、提醒事項。（社長 12/31 決定）","紙本最上面的總餐數、客單價、營業額不放，日結已經有了，不重填。","紙本的「提醒事項」和我原本想的「交班留言」合成一格，給今天的人和下一班看。","餐點檢查早上、下午各兩個勾（餐點、飲料），按了記名字和時間。","各站是誰：早班、午班分開填，誰都可以改。之後班表做好，可以自動帶進來。","叫貨交接一筆寫四樣：哪家廠商、叫了什麼多少、什麼時候到、交給誰。","時間線不用寫：檢查表打勾、店內待辦做完、公告、回報、上面填的格子，都會自己排進來。可以點類型只看那一類。","店長多一格「今天一句話」。辦公室只能看，可以切四家店。","先沒放進來的：紙本每個人下班前的「閱畢簽名」、留位和電話訂餐、今日備料、玻璃那一格。"]);
 };
 
 // ===== 檢查表：每天、每週固定要做的（紙本檢查表搬上來）。跟「店內待辦」是兩回事（社長 12/31）=====
@@ -728,7 +780,7 @@ document.addEventListener("click",function(e){
   if(b.dataset.theme){ theme=+b.dataset.theme; applyThewhoAmI(); render(); return; }
   if(b.dataset.big){ openBig[b.dataset.big]=openBig[b.dataset.big]===false; render(); return; }
   if(b.dataset.dev){ device=b.dataset.dev; render(); return; }
-  if(b.dataset.role){ role=b.dataset.role; openKey=""; probFor=""; composing=""; acomposing=""; newsType=""; asgType=""; tadding=false; todoType=""; taskZone=""; render(); return; }
+  if(b.dataset.role){ role=b.dataset.role; openKey=""; probFor=""; composing=""; acomposing=""; newsType=""; asgType=""; tadding=false; todoType=""; taskZone=""; logEdit=""; logType=""; render(); return; }
   if(b.dataset.log){ logView=b.dataset.log; render(); return; }
   if(b.dataset.toast){ toast(b.dataset.toast); return; }
   page=b.dataset.go; render(); window.scrollTo(0,0);
