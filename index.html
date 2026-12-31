@@ -497,12 +497,10 @@ P.orders = function(){
 function logOrderForm(){ var n = orderFor ? byId(NEED,orderFor) : null;
   return '<div class="compose"><label class="field"><b>哪家廠商</b><input id="ov" type="text" placeholder="例如：麵包廠" value="'+(n?n.vendor:'')+'"></label><label class="field"><b>叫了什麼、多少</b><input id="oi" type="text" placeholder="例如：漢堡 60 個" value="'+(n?n.item+' ':'')+'"></label><label class="field"><b>什麼時候到</b><input id="oa" type="text" placeholder="例如：1/2（六）"></label><div class="field"><b>交給誰</b><div class="checks"><select id="ot"><option>明天早班</option>'+CREW.map(function(x){ return '<option>'+x+'</option>'; }).join("")+'</select></div></div><div class="acts">'+act("寫進日誌","lg:osave",true)+act("先不寫","lg:cancel")+'</div></div>'; }
 function logEvents(){
-  var ev = EV0.slice(), nm = { out:"值日生外場", in:"值日生內場", weekly:"週清", food:"餐點檢查" };
+  var ev = EV0.filter(function(e){ return e[1]==="公告"; }), nm = { out:"值日生外場", in:"值日生內場", weekly:"週清", food:"餐點檢查" };
   TASKS.forEach(function(t){ if(t.done) ev.push([t.done.at,"檢查表","cyan",t.name,t.done.who+"｜"+nm[t.list]]); });
   TODOS.forEach(function(t){ if(t.done) ev.push([t.done.at,"待辦","cyan",t.name,t.done.who+"｜店內待辦"]); });
-  LOGD.orders.forEach(function(o){ ev.push([o.at,"叫貨","pink",o.vendor+"｜"+o.item,o.from+" 交給 "+o.to+"｜"+o.arrive+" 到"]); });
   LOGD.notes.forEach(function(n){ ev.push([n.at,"留言","",n.text+(n.types&&n.types.length?' <span class="tys">'+n.types.map(function(x){ return '<i class="ty">'+x+'</i>'; }).join("")+'</span>':''),n.who+" 寫的"]); });
-  ARRIVE.forEach(function(a){ if(a.got) ev.push([a.got.at,"到貨","pink",a.vendor+"｜"+a.item,a.got.who+" 收到"]); });
   return ev.sort(function(a,b){ return a[0]<b[0] ? -1 : 1; });
 }
 function logPosts(){
@@ -515,6 +513,7 @@ function logPosts(){
     if(q[0]==="post" && q[1]===k) line += '<div class="ppick"><span class="small"><b>'+(k==="am"?"早班":"午班")+' '+q[2]+'</b> 是誰？</span>'+CREW.map(function(n){ return '<button class="chip'+(LOGD.posts[k][q[2]]===n?" on":"")+'" data-act="lg:pset:'+n+'">'+n+'</button>'; }).join("")+'<button class="chip" data-act="lg:pset:">沒排</button></div>';
     return line; }).join("")+(ro?'':'<p class="muted small">點一站就可以換人。</p>')+'</div>';
 }
+function later1(h){ return h.replace('card c12 logc','card c12 logc later').replace('</h3>',tag("later")+'</h3>'); }
 function logForm(){
   if(logEdit==="note") return '<div class="compose"><label class="field"><b>要寫什麼</b><input id="nt" type="text" placeholder="例如：紅茶剩半桶，明天早班記得煮"></label>'+typePick("lt2",[]).replace("哪一類（可以選不只一個）","哪一類（可以不選）")+'<div class="acts">'+act("寫進日誌","lg:nsave",true)+act("先不寫","lg:cancel")+'</div></div>';
   return isOffice() ? '' : '<div class="acts">'+act("寫一筆","lg:nadd",true)+'</div>';
@@ -527,18 +526,19 @@ P.log = function(){
     var ev = all.filter(function(e){ return !logType || e[1]===logType; });
     body='<div class="grid">'+
       '<div class="card c12 logc"><h3>上一班留給今天的<span class="tag cyan">2 則</span></h3>'+li("煉乳剩一罐，今天要叫","小雨　昨天 14:05")+li("冷飲機右邊出水變慢，先用左邊","阿哲　昨天 13:50",'<i class="ty">店鋪項目</i>')+'</div>'+
-      logGoodsBrief()+
-      logPosts()+
       '<div class="card c12 logc"><h3>12/31（四）發生的事</h3><p class="muted small">店裡今天做了什麼，會自己照時間排在這裡。有事要讓大家知道，就寫一筆。</p>'+logForm()+'<div class="chips">'+["全部"].concat(kinds).map(function(k){ var on = k==="全部" ? !logType : logType===k; return '<button class="chip'+(on?" on":"")+'" data-act="lg:type:'+(k==="全部"?"":k)+'" aria-pressed="'+on+'">'+k+'</button>'; }).join("")+'</div><div class="tl">'+
-      ev.map(function(e){ return '<div class="ev"><time>'+e[0]+'</time><span><span class="tag '+e[2]+'">'+e[1]+'</span></span><span>'+e[3]+'<small>'+e[4]+'</small></span></div>'; }).join("")+'</div></div></div>';
+      ev.map(function(e){ return '<div class="ev"><time>'+e[0]+'</time><span><span class="tag '+e[2]+'">'+e[1]+'</span></span><span>'+e[3]+'<small>'+e[4]+'</small></span></div>'; }).join("")+'</div></div>'+
+      '<div class="c12 muted small" style="margin-top:6px">下面這幾塊第一版先不做，先畫個大概：</div>'+
+      later1(logPosts())+later1(logGoodsBrief())+
+      card("c12","回報自己排進來",'<p class="muted small">客訴、設備維修、食材報廢這類回報，等「回報」做好之後會自己排進上面的時間線。這段期間有事先用「寫一筆」寫。</p>',"later")+'</div>';
   } else {
     var d=[["一","12/28","26／26","1","人手剛好，平順"],["二","12/29","27／27","2","換油延到週五"],["三","12/30","25／27","0","煎台收尾沒做，已提醒"],["四","12/31","做到一半","3","大單順利，冷飲機報修"],["五","1/1","—","—","元旦，13:00 打烊"],["六","1/2","—","—",""],["日","1/3","—","—",""]];
     body='<div class="grid"><div class="card c12"><h3>這一週　12/28–1/3</h3><div class="days">'+d.map(function(x,i){ return '<div class="day'+(i===3?" on":"")+'"><b>'+x[0]+'　'+x[1]+'</b><span>檢查表 '+x[2]+'</span><span>回報 '+x[3]+' 件</span></div>'; }).join("")+'</div></div>'+
       card("c6","這週要注意的",li("冷飲機右邊出水變慢","12/31 報修，還沒修好",'<span class="tag yellow">處理中</span>')+li("煎台收尾 12/30 沒做","這週第 1 次",'<span class="tag">已提醒</span>')+li("客訴：內用等太久","12/31｜已處理",'<span class="tag">結案</span>'))+
       card("c6","這週的好事",li("大單 30 份準時出餐","12/31")+li("客人稱讚：小安 很親切","12/29")+li("草莓 飲料站考核通過","12/28"))+'</div>';
   }
-  return head("門市日誌", isOffice()?"":"一店｜12/31（四）", storePick()+seg)+status("later","看店裡今天發生什麼事的地方。大部分會自己排進來；有話要留、有叫貨，就寫一筆。"+(isOffice()?"辦公室只能看。":"誰寫的都會記名字和時間。"))+body+
-    think(["門市日誌是看店裡今天發生什麼事的地方，不放檢查。（社長 12/31 決定）餐點檢查搬到「檢查表」。","最上面「上一班留給今天的」：昨天寫的留言，一上班先看這裡。","「今天的貨」只有兩行提醒：今天要叫幾樣、今天會到幾樣，還差幾樣。點一下連到「叫貨」那一頁去按。（社長 12/31 的想法）","「寫一筆」可以選哪一類，跟公告同一套 14 種，可以不選。（社長 12/31 決定）","「今天各站是誰」：早班、午班各一排小標籤，點一站就換人。之後班表做好可以自動帶進來。","「發生的事」照時間排：檢查表打勾、店內待辦做完、公告、回報，都會自己進來，不用寫。可以點類型只看一類。","要自己寫的只有「寫一筆」（一句話，給今天的人和下一班看）。叫貨、到貨在「叫貨」那一頁按，按了這裡的時間線會多一行。","紙本最上面的總餐數、客單價、營業額不放，日結已經有了。","「今天一句話」和「今天的數字」拿掉了。（社長 12/31：看不出意義）","辦公室只能看，可以切四家店。","先沒放進來的：紙本每個人下班前的「閱畢簽名」、留位和電話訂餐、今日備料、玻璃那一格。"]);
+  return head("門市日誌", isOffice()?"":"一店｜12/31（四）", storePick()+seg)+status(logView==="day"?"v1":"later",(logView==="day"?"先做簡單版：上一班留給今天的、寫一筆、發生的事。虛線框的先不做。":"「這一週」先畫個大概。")+(isOffice()?"辦公室只能看。":"誰寫的都會記名字和時間。"))+body+
+    think(["門市日誌是看店裡今天發生什麼事的地方，不放檢查。（社長 12/31 決定）餐點檢查搬到「檢查表」。","門市日誌算第一版，先做簡單版，只有三樣：上一班留給今天的、寫一筆、發生的事。（社長 12/31 決定）","最上面「上一班留給今天的」：昨天寫的留言，一上班先看這裡。","「寫一筆」：一句話，給今天的人和下一班看。可以選哪一類，跟公告同一套 14 種，可以不選。記名字和時間。","「發生的事」照時間排。第一版會自己排進來的只有四種：檢查表打勾、店內待辦做完、公告、大家寫的留言。可以點類型只看一類。","先不做、用虛線框標「之後」的：今天各站是誰、今天的貨（叫貨做好才有）、「這一週」、回報自己排進來。","回報（客訴、設備維修、食材報廢）做好之前，有事先用「寫一筆」寫。","紙本最上面的總餐數、客單價、營業額不放，日結已經有了。","辦公室只能看，可以切四家店。","先沒放進來的：紙本每個人下班前的「閱畢簽名」、留位和電話訂餐、今日備料、玻璃那一格。"]);
 };
 
 // ===== 檢查表：每天、每週固定要做的（紙本檢查表搬上來）。跟「店內待辦」是兩回事（社長 12/31）=====
@@ -771,7 +771,7 @@ P.admin = function(){
 var ALL=["staff","mgr","office"], BOSS=["mgr","office"];
 var NAV = [
   ["",[["inbox","通知中心","v1",ALL]]],
-  ["門市運作",[["news","公告","v1",ALL],["log","門市日誌","later",ALL],["tasks","店內待辦","v1",ALL],["checks","檢查表","v1",ALL],["orders","叫貨","later",ALL],["report","回報","later",ALL]]],
+  ["門市運作",[["news","公告","v1",ALL],["log","門市日誌","v1",ALL],["tasks","店內待辦","v1",ALL],["checks","檢查表","v1",ALL],["orders","叫貨","later",ALL],["report","回報","later",ALL]]],
   ["店務追蹤",[["assign","交辦事項","v1",BOSS],["inspect","門市健檢","later",BOSS]]],
   ["教育訓練",[["sop","各站 SOP","later",ALL],["handbook","員工手冊","later",ALL],["station","工作站訓練","later",ALL]]],
   ["夥伴",[["shift","班表","later",ALL],["social","夥伴圈","later",ALL],["me","我的","later",ALL]]],
