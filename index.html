@@ -101,7 +101,7 @@
   .phone .ptop { display:flex; align-items:center; gap:10px; padding:12px 16px; border-bottom:2px solid var(--ink); font-weight:700; }
   .phone .ptop i { width:26px; height:26px; border-radius:6px; background:var(--lime); border:2px solid var(--ink); }
   .phone .ptop span { margin-left:auto; font-weight:400; font-size:14px; color:var(--soft); }
-  .phone .main { flex:1 1 auto; overflow-y:auto; padding:16px 14px 24px; }
+  .phone > .main { flex:1 1 auto; overflow-y:auto; padding:16px 14px 24px; }
   .phone .grid > * { grid-column:span 12; }
   .phone .head h1 { font-size:24px; } .phone .card { padding:14px; } .phone .status { margin:8px 0 16px; font-size:15px; }
   .phone table { display:block; overflow-x:auto; white-space:nowrap; }
@@ -133,6 +133,11 @@
   .picks { display:flex; gap:8px; flex-wrap:wrap; } .pick { position:relative; } .pick input { position:absolute; opacity:0; inset:0; width:100%; height:100%; margin:0; cursor:pointer; }
   .pick span { display:inline-flex; align-items:center; min-height:40px; padding:0 14px; border:2px solid var(--ink); border-radius:999px; background:var(--white); font-weight:700; font-size:15px; }
   .pick input:checked + span { background:var(--lime); } .pick input:focus-visible + span { outline:3px solid var(--purple); outline-offset:2px; }
+  .task { display:flex; align-items:center; gap:10px; padding:12px 0; border-bottom:1px solid var(--line); } .task .t { flex:1 1 auto; min-width:0; font-weight:700; } .task .t small { display:block; color:var(--soft); font-size:14px; font-weight:400; }
+  .tacts { display:flex; gap:8px; flex:0 0 auto; } .task.solo { margin:8px 0; padding:10px 12px; border:2px solid var(--purple); border-radius:var(--r); background:var(--purple-soft); }
+  .phone .task.two { flex-wrap:wrap; } .phone .task.two .tacts { flex:1 1 100%; } .phone .task.two .tacts .btn { flex:1 1 auto; }
+  .sec { margin-top:12px; font-size:15px; font-weight:700; color:var(--faint); }
+  .prog { display:flex; align-items:center; gap:14px; } .prog .num { font-size:30px; line-height:1.1; font-variant-numeric:tabular-nums; white-space:nowrap; } .prog .bar { flex:1 1 auto; }
   .fold { display:flex; align-items:center; gap:8px; width:100%; min-height:50px; margin-top:8px; padding:0; border:0; border-top:2px solid var(--ink); background:transparent; font-weight:700; text-align:left; } .fold em { margin-left:auto; font-style:normal; color:var(--faint); }
   .done .row .t { font-weight:400; color:var(--soft); }
   /* 真的用手機開的時候：整個畫面就是手機版，不畫外框，也不用選「電腦／手機」 */
@@ -255,6 +260,10 @@ function expand(it){
   if(it.kind==="nann") return '<p class="muted small">'+t.by+'｜'+t.at+'｜發給 '+(t.stores.length===4?"四家店":t.stores.join("、"))+'｜'+audText(t)+'｜'+t.types.join("、")+(t.pin?'｜特別叮囑到'+t.pin:'')+'</p><p>'+t.body+'</p>'+
     (isOffice() ? '' : t.read[role] ? '<p class="muted small">已看過，'+(t.readAt[role]||"12/30")+'</p>' : '<div class="acts">'+act("我看過了","read:"+t.id,true)+'</div>')+
     (isMgr() ? annStats(t)+'<div class="acts">'+act("複製到 LINE","line:"+t.id)+(isOffice()||t.from===role?act("撤回","recall:"+t.id):'')+'</div>' : '');
+  if(it.kind==="tdone"){
+    if(t.skip) return role==="mgr" ? '<p>標成今天不用做了。</p><div class="acts">'+act("還是要做","tk:unskip:"+t.id)+'</div>' : '<p class="muted small">店長說今天不用做。</p>';
+    return '<div class="acts">'+act("取消打勾","tk:undo:"+t.id)+'</div><p class="small"><b>換成別人做的：</b></p><div class="chips">'+CREW.filter(function(n){ return n!==t.done.who; }).map(function(n){ return '<button class="chip" data-act="tk:swap:'+t.id+':'+n+'">'+n+'</button>'; }).join("")+'</div><p class="muted small">取消或換人都會留下是誰改的。</p>';
+  }
   if(it.kind==="close") return '<p>日結要在多店系統送。送出後，這一件會自己從這裡消失。</p><div class="acts">'+act("開多店系統去送 ↗","close",true)+'</div>';
   if(it.kind==="asg"){
     var h = '<p>'+t.desc+'</p><p class="muted small">'+t.src+'｜'+t.types.join("、")+'｜期限 '+t.due+'｜現在：'+t.state+'</p>'+(t.note?'<p class="muted small">我回報的問題：'+esc(t.note)+'</p>':'');
@@ -311,6 +320,18 @@ function doAct(s){
   }
   if(p[0]==="nty"){ newsType=p[1]||""; openKey=""; }
   if(p[0]==="aty"){ asgType=p[1]||""; openKey=""; }
+  if(p[0]==="tk"){ t=byId(TASKS,p[2]);
+    if(p[1]==="done"){ t.done={ who:whoAmI(), at:nowT().slice(3) }; toast(t.name+"　做完了｜"+whoAmI()+" "+t.done.at); }
+    if(p[1]==="undo"){ t.done=null; openKey=""; toast("取消打勾了，回到還沒做的"); }
+    if(p[1]==="swap"){ t.done.who=p[3]; openKey=""; toast("改成 "+p[3]+" 做的"); }
+    if(p[1]==="skip"){ t.skip=whoAmI(); toast(t.name+"　今天不用做"); }
+    if(p[1]==="unskip"){ t.skip=""; openKey=""; toast("放回還沒做的"); }
+    if(p[1]==="zone"){ taskZone=p[2]||""; openKey=""; }
+    if(p[1]==="store"){ taskStore=p[2]; openKey=""; }
+    if(p[1]==="add") adding=true;
+    if(p[1]==="cancel") adding=false;
+    if(p[1]==="save"){ var kn=$("kn").value.trim(); if(!kn){ toast("要寫要做什麼"); return; } TASKS.push({ id:"k"+(++taskSeq), name:esc(kn), zone:$("kz").value, freq:"臨時", by:"阿寶" }); adding=false; toast("加好了，店裡的清單馬上會出現"); }
+  }
   if(p[0]==="asgf"){ asgStore=p[1]; openKey=""; }
   if(p[0]==="asgd") asgDone=!asgDone;
   if(p[0]==="asgn"){
@@ -348,7 +369,7 @@ P.inbox = function(){
       ? ASG.map(function(t){ return t.title; }).filter(function(x,i,a){ return a.indexOf(x)===i; }).map(function(ti){
           var g=ASG.filter(function(x){ return x.title===ti && x.state!=="取消"; }), n=g.filter(function(x){ return x.state!=="完成"; }).length;
           return n ? { key:"f:t:"+ti, kind:"fasg", ref:g[0], title:ti, sub:"我交辦的｜"+g.length+" 家店", tag:'<span class="tag yellow">'+n+' 家還沒做完</span>' } : null; }).filter(Boolean)
-      : [{ key:"f:glass", kind:"ftxt", title:"下午擦玻璃", sub:"我加的今天的事", tag:'<span class="tag">還沒做</span>', text:"還沒有人做。有人做完，這裡會寫是誰、幾點。" }]);
+      : TASKS.filter(function(t){ return t.by && !t.done && !t.skip; }).map(function(t){ return { key:"f:"+t.id, kind:"ftxt", title:t.name, sub:"我加的今天的事｜"+t.zone, tag:'<span class="tag">還沒做</span>', text:"還沒有人做。有人做完，這件就會從這裡消失；到店內待辦可以看是誰、幾點做的。" }; }));
   var follow = isMgr() ? '<div class="card c6"><h3>我在追的'+tag("v1")+'</h3><p class="muted small">我發出去的，還差誰。只能看，點開看明細。</p><div>'+fl.map(row).join("")+'</div></div>' : '';
   return head("通知中心", role==="staff"?"小美｜一店":role==="mgr"?"阿寶｜一店店長":"小芸｜辦公室")+status("v1","打開系統第一個看到的地方。只放真的要自己動手的事，在這裡當場按完，做完就自己消失。")+
     '<div class="grid">'+todoCard+follow+
@@ -422,12 +443,62 @@ P.log = function(){
     think(["門市日誌是「看」的地方：待辦做完、公告、回報、交班留言、大單，自動排進時間線。","要自己寫的只有兩樣：交班留言（任何人）、今天一句話（店長）。","可以切「今天」和「這一週」；辦公室可以切四家店。","店員看得到自己店的日誌；跟人事、金額有關的不會出現在這裡。"]);
 };
 
+// ===== 店內待辦：一店 12/31（四）的清單。照紙本檢查表：一區一格、少數重要的單獨勾、今天才有的 =====
+var ZONES = ["外場","廁所","櫃台","飲料區","組合區","煎台","備料區"];
+var CREW = ["阿寶","小美","阿凱","小安","阿哲","小雨","小蓁","阿樂"];
+var TASKS = [
+  { id:"k1", name:"外場收尾", zone:"外場", freq:"每天", items:"桌椅、地板、垃圾、回收", done:{who:"小安",at:"13:40"} },
+  { id:"k2", name:"廁所", zone:"廁所", freq:"每天", items:"馬桶、洗手台、地板、補衛生紙", done:{who:"小安",at:"13:55"} },
+  { id:"k3", name:"櫃台收尾", zone:"櫃台", freq:"每天", items:"檯面、外帶區、醬料補滿", done:{who:"小美",at:"14:05"} },
+  { id:"k4", name:"飲料區收尾", zone:"飲料區", freq:"每天", items:"封膜機、冷飲機、水槽、茶桶" },
+  { id:"k5", name:"組合區收尾", zone:"組合區", freq:"每天", items:"檯面、醬料盒、保鮮盒歸位", done:{who:"阿哲",at:"14:10"} },
+  { id:"k6", name:"煎台收尾", zone:"煎台", freq:"每天", items:"煎台、油槽、濾網" },
+  { id:"k7", name:"備料區收尾", zone:"備料區", freq:"每天", items:"分裝標日期、冰箱歸位、地板" },
+  { id:"k8", name:"關瓦斯", zone:"煎台", freq:"每天", solo:true },
+  { id:"k9", name:"咖啡機關機", zone:"飲料區", freq:"每天", solo:true, done:{who:"小美",at:"14:18"} },
+  { id:"k10", name:"店門和小門鎖好", zone:"外場", freq:"每天", solo:true },
+  { id:"k11", name:"白色冷凍冰箱插頭插好", zone:"備料區", freq:"每天", solo:true, done:{who:"阿凱",at:"14:13"} },
+  { id:"k12", name:"內場冰箱 4 到 8 度", zone:"備料區", freq:"每天", solo:true, done:{who:"阿凱",at:"14:12"} },
+  { id:"k13", name:"冷氣和電扇關掉", zone:"外場", freq:"每天", solo:true },
+  { id:"k14", name:"叫漢堡", zone:"備料區", freq:"每週", note:"二、四、六", done:{who:"阿凱",at:"10:30"} },
+  { id:"k15", name:"每週清潔：飲料區", zone:"飲料區", freq:"每週", note:"週四", items:"冷飲機內部、茶桶架、排水孔、牆面" },
+  { id:"k16", name:"下午擦玻璃", zone:"外場", freq:"臨時", by:"阿寶" }
+];
+var taskZone = "", taskStore = "一店", adding = false, taskSeq = 16;
+function whoAmI(){ return role==="staff" ? "小美" : "阿寶"; }
+function taskSec(t){ return t.solo ? "solo" : t.freq==="每天" ? "daily" : "today"; }
+function taskRow(t){
+  var sec = taskSec(t);
+  var chips = sec==="daily" ? '' : '<span class="tys"><i class="ty">'+t.zone+'</i>'+(sec==="today"?'<i class="ty">'+t.freq+(t.note?'（'+t.note+'）':'')+'</i>':'')+(t.by?'<i class="ty src">店長加的</i>':'')+'</span>';
+  var acts = isOffice() ? '' : '<span class="tacts">'+act(sec==="daily"?"這區做完":"做完","tk:done:"+t.id,true)+(role==="mgr"?act("今天不用做","tk:skip:"+t.id):'')+'</span>';
+  return '<div class="task'+(t.solo?" solo":"")+(role==="mgr"?" two":"")+'"><span class="t">'+t.name+(t.items?'<small>'+t.items+'</small>':'')+chips+'</span>'+acts+'</div>';
+}
 P.tasks = function(){
-  return head("店內待辦","一店｜12/31（四）", (isMgr()?btn("加一件今天的事",true)+" "+btn("改本店清單"):"")+(isOffice()?" "+btn("改四店共用清單"):""))+status("v1","把紙本檢查表搬上螢幕。一區做完按一次、點名字；重要的幾件單獨勾。平常在店裡的平板上打勾（平板長怎樣之後再談）。")+
-    '<div class="grid">'+card("c4","今天",'<div class="big">9／15</div>'+bar(60))+
-    card("c4","還沒做的",li("飲料區收尾","封膜機、冷飲機、水槽、茶桶")+li("煎台收尾","煎台、油槽、濾網")+li("關瓦斯","",'<span class="tag purple">單獨勾</span>')+li("店門和小門鎖好","",'<span class="tag purple">單獨勾</span>')+li("每週清潔：飲料區","今天才有"))+
-    card("c4","做完了",li("外場收尾","",'<span class="muted small">小安 13:40</span>')+li("廁所","",'<span class="muted small">小安 13:55</span>')+li("櫃台收尾","",'<span class="muted small">小美 14:05</span>')+li("咖啡機關機","",'<span class="muted small">小美 14:18</span>'))+
-    card("c12","之後會加進來的檢查",'<div class="chips"><span class="chip">開店檢查</span><span class="chip">備料清單</span><span class="chip">衛生自主檢查</span><span class="chip">廁所清潔紀錄</span></div>',"later")+'</div>';
+  var pins = annFor(role).filter(function(a){ return a.pin && a.aud==="all"; });
+  var storeSeg = isOffice() ? '<div class="seg">'+ALL4.map(function(st){ return '<button data-act="tk:store:'+st+'" aria-pressed="'+(taskStore===st)+'">'+st+'</button>'; }).join("")+'</div>' : '';
+  var top = head("店內待辦", (isOffice()?taskStore:"一店")+"｜12/31（四）", (role==="mgr"&&!adding?act("加一件今天的事","tk:add",true):"")+storeSeg)+
+    status("v1","把紙本檢查表搬上螢幕。一區做完按一次，重要的幾件單獨勾。"+(isOffice()?"辦公室只能看，不能打勾。":"手機上直接按就記你的名字；店裡的平板要先點名字（平板之後再談）。"));
+  if(isOffice() && taskStore!=="一店") return top+'<div class="grid"><div class="card c12"><p class="empty">'+taskStore+'還沒開始用店內待辦。</p></div></div>';
+  var live = TASKS.filter(function(t){ return !t.skip; }), nDone = live.filter(function(t){ return t.done; }).length;
+  var inZone = function(t){ return !taskZone || t.zone===taskZone; };
+  var todoL = TASKS.filter(function(t){ return !t.done && !t.skip && inZone(t); });
+  var doneL = TASKS.filter(function(t){ return (t.done || t.skip) && inZone(t); }).sort(function(a,b){ return (b.done?b.done.at:"99")<(a.done?a.done.at:"99") ? -1 : 1; });
+  var sec = function(key, title){ var l = todoL.filter(function(t){ return taskSec(t)===key; }); return l.length ? '<p class="sec">'+title+'</p>'+l.map(taskRow).join("") : ''; };
+  var zoneChips = '<div class="chips">'+["全部"].concat(ZONES).map(function(z){ var on = z==="全部" ? !taskZone : taskZone===z; return '<button class="chip'+(on?" on":"")+'" data-act="tk:zone:'+(z==="全部"?"":z)+'" aria-pressed="'+on+'">'+z+'</button>'; }).join("")+'</div>';
+  var addCard = adding ? '<div class="card c12 compose"><h3>加一件今天的事</h3><label class="field"><b>要做什麼</b><input id="kn" type="text" placeholder="例如：下午擦玻璃"></label>'+
+    '<div class="field"><b>哪一區</b><div class="checks"><select id="kz">'+ZONES.map(function(z){ return '<option>'+z+'</option>'; }).join("")+'</select></div></div>'+
+    '<div class="acts">'+act("加進今天的清單","tk:save",true)+act("先不加","tk:cancel")+'</div></div>' : '';
+  var doneRows = doneL.map(function(t){
+    var sub = t.skip ? "今天不用做｜"+t.skip+" 說的" : t.done.who+"　"+t.done.at;
+    return isOffice() ? li(t.name, sub) : row({ key:"k:"+t.id, kind:"tdone", ref:t, title:t.name, sub:sub, tag:'' }); }).join("");
+  return top+'<div class="grid">'+
+    pins.map(function(a){ return '<div class="c12 shout">特別叮囑：'+a.body+'<span>'+a.by+'｜放到'+a.pin+'</span></div>'; }).join("")+addCard+
+    '<div class="card c12"><h3>今天做到哪</h3><div class="prog"><b class="num">'+nDone+'／'+live.length+'</b>'+bar(Math.round(nDone/live.length*100))+'</div>'+(isOffice()?'':'<p class="muted small">你按的會記成「'+whoAmI()+'」和現在的時間。</p>')+'</div>'+
+    '<div class="card c8"><h3>還沒做的'+(todoL.length?'<span class="tag red">'+todoL.length+'</span>':'')+'</h3>'+zoneChips+
+      (todoL.length ? sec("daily","每天都要做｜一區做完按一次")+sec("solo","一定要單獨勾")+sec("today","今天才有") : '<p class="empty">'+(taskZone?taskZone+"的都做完了。":"今天的都做完了。")+'</p>')+'</div>'+
+    '<div class="card c4 done"><h3>做完的</h3>'+(doneRows ? '<div>'+doneRows+'</div>'+(isOffice()?'':'<p class="muted small">點一件可以取消打勾或換人。</p>') : '<p class="muted small">還沒有。</p>')+'</div>'+
+    card("c12","之後會加進來的",'<p class="muted small">其他檢查表：</p><div class="chips"><span class="chip">開店檢查</span><span class="chip">備料清單</span><span class="chip">衛生自主檢查</span><span class="chip">廁所清潔紀錄</span></div><p class="muted small">設定畫面：改本店清單（店長）、改四店共用清單（辦公室）。四個模組對完後另外對。</p>',"later")+'</div>'+
+    think(["照紙本檢查表分三段：每天都要做（一區一格，細項列出來只給人看）、一定要單獨勾（出錯會很麻煩的幾件）、今天才有（每週的、固定星期幾的、店長臨時加的）。","每一件有兩個屬性：哪一區、多久一次。上面可以點「哪一區」只看那一區。","店員的手機也可以打勾。（社長 12/31 決定）自己的手機已經知道你是誰，按一下就記你的名字和時間；店裡共用的平板才要先點名字。","做完的移到「做完的」，寫誰、幾點。點開可以取消打勾或換成別人，當天誰都可以改，會留下紀錄。","店長多兩個：「加一件今天的事」、某一件「今天不用做」。標了不用做的不算進今天的總數。","辦公室只能看，可以切四家店；還沒試用的店寫「還沒開始用」。","店長加的事還沒人做時，會出現在店長通知中心的「我在追的」。"]);
 };
 
 var asgStore = "全部", asgDone = false, acomposing = "", adraft = null, asgSeq = 0;
@@ -550,7 +621,7 @@ var ROLES = [["staff","店員"],["mgr","店長"],["office","辦公室／區經�
 function canSee(k){ var ok=false; NAV.forEach(function(g){ g[1].forEach(function(it){ if(it[0]===k && it[3].indexOf(role)>=0) ok=true; }); }); return ok; }
 
 var THEMES = [["萊姆（現在的）","#DDF700","#F3FCC6"],["珊瑚橘","#FF7A59","#FFE6DE"],["蛋黃","#FFC533","#FFF2CC"],["薄荷綠","#3DDC97","#D9F8EA"],["天空藍","#5CC8FF","#DDF3FF"],["蜜桃粉","#FF8FB8","#FFE3EE"],["薰衣草","#B9A2FF","#EDE7FF"]], theme = 1;
-function applyTheme(){ var t=THEMES[theme], st=document.documentElement.style; st.setProperty("--lime",t[1]); st.setProperty("--lime-soft",t[2]); }
+function applyThewhoAmI(){ var t=THEMES[theme], st=document.documentElement.style; st.setProperty("--lime",t[1]); st.setProperty("--lime-soft",t[2]); }
 var TABS = [["inbox","通知","🔔"],["news","公告","📢"],["log","日誌","📖"],["tasks","待辦","☑"],["more","更多","⋯"]];
 function morePage(){
   var inTabs = TABS.map(function(t){ return t[0]; });
@@ -586,16 +657,16 @@ document.addEventListener("click",function(e){
   var b=e.target.closest("[data-open],[data-act],[data-role],[data-go],[data-toast],[data-log],[data-dev],[data-theme],[data-big]"); if(!b||b.disabled) return;
   if(b.dataset.open){ openKey=openKey===b.dataset.open?"":b.dataset.open; probFor=""; render(); return; }
   if(b.dataset.act){ doAct(b.dataset.act); return; }
-  if(b.dataset.theme){ theme=+b.dataset.theme; applyTheme(); render(); return; }
+  if(b.dataset.theme){ theme=+b.dataset.theme; applyThewhoAmI(); render(); return; }
   if(b.dataset.big){ openBig[b.dataset.big]=openBig[b.dataset.big]===false; render(); return; }
   if(b.dataset.dev){ device=b.dataset.dev; render(); return; }
-  if(b.dataset.role){ role=b.dataset.role; openKey=""; probFor=""; composing=""; acomposing=""; newsType=""; asgType=""; render(); return; }
+  if(b.dataset.role){ role=b.dataset.role; openKey=""; probFor=""; composing=""; acomposing=""; newsType=""; asgType=""; adding=false; taskZone=""; render(); return; }
   if(b.dataset.log){ logView=b.dataset.log; render(); return; }
   if(b.dataset.toast){ toast(b.dataset.toast); return; }
   page=b.dataset.go; render(); window.scrollTo(0,0);
 });
 document.addEventListener("input",function(e){ if(e.target.id==="q"){ newsQ=e.target.value.trim(); filterNews(); } });
-applyTheme();
+applyThewhoAmI();
 render();
 </script>
 </body>
