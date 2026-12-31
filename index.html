@@ -762,7 +762,7 @@ P.stores = function(){
 P.admin = function(){
   return head("人員和紀錄")+status("v1","人員名單從多店系統每天帶過來。店員留下的紀錄可以像表格一樣看、改、匯出 Excel，改過會留下誰改的。")+
     '<div class="grid">'+card("c8","打勾紀錄｜一店 12/31",'<table><tr><th>時間</th><th>事項</th><th>誰</th><th>狀態</th></tr><tr><td>13:40</td><td>外場收尾</td><td>小安</td><td>完成</td></tr><tr><td>14:05</td><td>櫃台收尾</td><td>小美</td><td>完成</td></tr><tr><td>14:12</td><td>關瓦斯</td><td>阿凱</td><td>取消打勾（原本 小美）</td></tr></table><p>'+btn("匯出 Excel")+'</p>')+
-    card("c4","人員",li("一店","8 人在職")+li("二店","9 人在職")+li("三店","10 人在職")+li("四店","7 人在職"))+
+    card("c4","人員",li("一店","8 人在職")+li("二店","9 人在職")+li("三店","10 人在職")+li("四店","7 人在職")+'<p class="muted small">誰能登入、誰是店長、誰是辦公室，只有老闆能改。辦公室同事只能看。（社長 12/31 決定）</p>')+
     card("c6","內容上架 "+tag("later"),'<p class="muted small">SOP、手冊、訓練項目在 Notion 寫，這裡檢查後發布。</p>'+li("煎台站｜蛋餅 SOP（改第 3 步）","等發布",btn("發布")))+
     card("c6","用自己的 AI 連進來 "+tag("later"),'<p class="muted small">店長和辦公室用自己的身分連，AI 只看得到本人能看的。先只能查。</p>')+'</div>';
 };
