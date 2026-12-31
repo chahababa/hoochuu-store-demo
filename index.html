@@ -139,7 +139,10 @@
   .sec { margin-top:12px; font-size:15px; font-weight:700; color:var(--faint); }
   .prog { display:flex; align-items:center; gap:14px; } .prog .num { font-size:30px; line-height:1.1; font-variant-numeric:tabular-nums; white-space:nowrap; } .prog .bar { flex:1 1 auto; }
   .posts { display:flex; flex-wrap:wrap; gap:8px 10px; } .post { display:grid; gap:2px; font-size:14px; } .post select, .checks select { min-height:44px; padding:0 8px; border:2px solid var(--ink); border-radius:10px; background:var(--white); font:inherit; }
-  .pchip { display:inline-block; margin:0 6px 6px 0; padding:2px 10px; border:1px solid var(--ink); border-radius:999px; background:var(--white); font-weight:400; } .pchip i { font-style:normal; font-weight:700; margin-right:6px; }
+  .prow { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:6px 0; } .prow > b { margin-right:4px; }
+  .pchip { display:inline-flex; align-items:center; min-height:32px; padding:2px 10px; border:1px solid var(--ink); border-radius:999px; background:var(--white); font:inherit; font-size:14px; font-weight:400; color:var(--ink); } button.pchip { cursor:pointer; }
+  .pchip.none { border-style:dashed; color:#777; } .pchip.on { background:var(--ink); color:var(--white); }
+  .ppick { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:4px 0 10px; padding:10px; border:2px solid var(--ink); border-radius:12px; background:var(--white); } .pchip i { font-style:normal; font-weight:700; margin-right:6px; }
   .fold { display:flex; align-items:center; gap:8px; width:100%; min-height:50px; margin-top:8px; padding:0; border:0; border-top:2px solid var(--ink); background:transparent; font-weight:700; text-align:left; } .fold em { margin-left:auto; font-style:normal; color:var(--faint); }
   .done .row .t { font-weight:400; color:var(--soft); }
   /* 真的用手機開的時候：整個畫面就是手機版，不畫外框，也不用選「電腦／手機」 */
@@ -333,7 +336,9 @@ function doAct(s){
     if(p[1]==="tab"){ checkTab=p[2]; taskZone=""; openKey=""; }
   }
   if(p[0]==="lg"){ var me2=whoAmI(), now2=nowT().slice(3);
-    if(p[1]==="pedit") logEdit="posts"; if(p[1]==="oadd") logEdit="order"; if(p[1]==="nadd") logEdit="note"; if(p[1]==="ledit") logEdit="line"; if(p[1]==="cancel") logEdit="";
+    if(p[1]==="post"){ var k2="post:"+p[2]+":"+p[3]; logEdit = logEdit===k2 ? "" : k2; }
+    if(p[1]==="pset"){ var q2=logEdit.split(":"); if(p[2]) LOGD.posts[q2[1]][q2[2]]=p[2]; else delete LOGD.posts[q2[1]][q2[2]]; logEdit=""; toast(p[2] ? q2[2]+"｜"+p[2] : q2[2]+"｜沒排"); }
+    if(p[1]==="oadd") logEdit="order"; if(p[1]==="nadd") logEdit="note"; if(p[1]==="ledit") logEdit="line"; if(p[1]==="cancel") logEdit="";
     if(p[1]==="type") logType=p[2]||"";
     if(p[1]==="psave"){ ["am","pm"].forEach(function(k){ POSTS[k].forEach(function(st,i){ var v=$("ps_"+k+"_"+i).value; if(v) LOGD.posts[k][st]=v; else delete LOGD.posts[k][st]; }); }); logEdit=""; toast("各站存好了"); }
     if(p[1]==="food"){ LOGD.food[p[2]]={ who:me2, at:now2 }; toast("確認了｜"+me2+" "+now2); }
@@ -466,8 +471,13 @@ function logFill(){
   var ro = isOffice(), h = '';
   // 各站是誰
   h += '<p class="sec">各站是誰</p>';
-  if(logEdit==="posts") h += ["am","pm"].map(function(k){ return '<p class="small"><b>'+(k==="am"?"早班":"午班")+'</b></p><div class="posts">'+POSTS[k].map(function(st,i){ return '<label class="post"><b>'+st+'</b><select id="ps_'+k+'_'+i+'"><option value="">沒排</option>'+CREW.map(function(n){ return '<option'+(LOGD.posts[k][st]===n?' selected':'')+'>'+n+'</option>'; }).join("")+'</select></label>'; }).join("")+'</div>'; }).join("")+'<div class="acts">'+act("存好","lg:psave",true)+act("先不改","lg:cancel")+'</div>';
-  else h += ["am","pm"].map(function(k){ var l = POSTS[k].filter(function(st){ return LOGD.posts[k][st]; }); return '<p class="small"><b>'+(k==="am"?"早班":"午班")+'</b>　'+(l.length ? l.map(function(st){ return '<span class="pchip"><i>'+st+'</i>'+LOGD.posts[k][st]+'</span>'; }).join("") : '<span class="muted">還沒填</span>')+'</p>'; }).join("")+(ro?'':'<div class="acts">'+act("改各站是誰","lg:pedit")+'</div>');
+  h += ["am","pm"].map(function(k){
+    var l = POSTS[k].filter(function(st){ return !ro || LOGD.posts[k][st]; });
+    var line = '<div class="prow"><b>'+(k==="am"?"早班":"午班")+'</b>'+(l.length ? l.map(function(st){ var n=LOGD.posts[k][st], key="post:"+k+":"+st;
+      return ro ? '<span class="pchip"><i>'+st+'</i>'+n+'</span>' : '<button class="pchip'+(n?"":" none")+(logEdit===key?" on":"")+'" data-act="lg:'+key+'"><i>'+st+'</i>'+(n||"＋")+'</button>'; }).join("") : '<span class="muted small">還沒填</span>')+'</div>';
+    var q = logEdit.split(":");
+    if(q[0]==="post" && q[1]===k) line += '<div class="ppick"><span class="small"><b>'+(k==="am"?"早班":"午班")+' '+q[2]+'</b> 是誰？</span>'+CREW.map(function(n){ return '<button class="chip'+(LOGD.posts[k][q[2]]===n?" on":"")+'" data-act="lg:pset:'+n+'">'+n+'</button>'; }).join("")+'<button class="chip" data-act="lg:pset:">沒排</button></div>';
+    return line; }).join("")+(ro?'':'<p class="muted small">點一站就可以換人。</p>');
   // 餐點檢查
   h += '<p class="sec">餐點檢查｜早上、下午各一次</p>'+FOODS.map(function(f){ var d=LOGD.food[f[0]];
     return '<div class="task"><span class="t">'+f[1]+'｜'+f[2]+(d?'<small>'+d.who+'　'+d.at+' 確認</small>':'')+'</span>'+(ro?(d?'':'<span class="tag yellow">還沒</span>'):'<span class="tacts">'+(d?act("取消","lg:unfood:"+f[0]):act("確認了","lg:food:"+f[0],true))+'</span>')+'</div>'; }).join("");
@@ -502,7 +512,7 @@ P.log = function(){
       card("c6","這週的好事",li("大單 30 份準時出餐","12/31")+li("客人稱讚：小安 很親切","12/29")+li("草莓 飲料站考核通過","12/28"))+'</div>';
   }
   return head("門市日誌", isOffice()?"":"一店｜12/31（四）", storePick()+seg)+status("later","上面是每天要填的四格（照一店紙本日誌挑的），下面是自動排出來的時間線。"+(isOffice()?"辦公室只能看。":"誰填的都會記名字和時間。"))+body+
-    think(["門市日誌兩個都要：上面是要填的格子，下面是自動排的時間線。（社長 12/31 決定）","要填的只留其他地方沒有的四格：各站是誰、餐點檢查、叫貨交接、提醒事項。（社長 12/31 決定）","紙本最上面的總餐數、客單價、營業額不放，日結已經有了，不重填。","紙本的「提醒事項」和我原本想的「交班留言」合成一格，給今天的人和下一班看。","餐點檢查早上、下午各兩個勾（餐點、飲料），按了記名字和時間。","各站是誰：早班、午班分開填，誰都可以改。之後班表做好，可以自動帶進來。","叫貨交接一筆寫四樣：哪家廠商、叫了什麼多少、什麼時候到、交給誰。","時間線不用寫：檢查表打勾、店內待辦做完、公告、回報、上面填的格子，都會自己排進來。可以點類型只看那一類。","店長多一格「今天一句話」。辦公室只能看，可以切四家店。","先沒放進來的：紙本每個人下班前的「閱畢簽名」、留位和電話訂餐、今日備料、玻璃那一格。"]);
+    think(["門市日誌兩個都要：上面是要填的格子，下面是自動排的時間線。（社長 12/31 決定）","要填的只留其他地方沒有的四格：各站是誰、餐點檢查、叫貨交接、提醒事項。（社長 12/31 決定）","紙本最上面的總餐數、客單價、營業額不放，日結已經有了，不重填。","紙本的「提醒事項」和我原本想的「交班留言」合成一格，給今天的人和下一班看。","餐點檢查早上、下午各兩個勾（餐點、飲料），按了記名字和時間。","各站是誰：早班、午班各一排小標籤，點一站就換人，選完就是那個樣子，不用另外按存。誰都可以改。之後班表做好，可以自動帶進來。","叫貨交接一筆寫四樣：哪家廠商、叫了什麼多少、什麼時候到、交給誰。","時間線不用寫：檢查表打勾、店內待辦做完、公告、回報、上面填的格子，都會自己排進來。可以點類型只看那一類。","店長多一格「今天一句話」。辦公室只能看，可以切四家店。","先沒放進來的：紙本每個人下班前的「閱畢簽名」、留位和電話訂餐、今日備料、玻璃那一格。"]);
 };
 
 // ===== 檢查表：每天、每週固定要做的（紙本檢查表搬上來）。跟「店內待辦」是兩回事（社長 12/31）=====
