@@ -129,6 +129,14 @@
   .checks { display:flex; gap:6px 20px; flex-wrap:wrap; } .checks label { display:inline-flex; align-items:center; gap:8px; min-height:44px; } .checks input { width:22px; height:22px; accent-color:var(--ink); } .checks select { min-height:40px; padding:0 8px; border:2px solid var(--ink); border-radius:8px; font:inherit; background:var(--white); }
   .fold { display:flex; align-items:center; gap:8px; width:100%; min-height:50px; margin-top:8px; padding:0; border:0; border-top:2px solid var(--ink); background:transparent; font-weight:700; text-align:left; } .fold em { margin-left:auto; font-style:normal; color:var(--faint); }
   .done .row .t { font-weight:400; color:var(--soft); }
+  /* 真的用手機開的時候：整個畫面就是手機版，不畫外框，也不用選「電腦／手機」 */
+  @media (max-width:640px) {
+    body { display:flex; flex-direction:column; height:100dvh; }
+    .switch { position:static; flex:0 0 auto; padding:6px 10px; gap:6px; font-size:14px; } .switch b, .switch .dev { display:none; }
+    .switch button { min-height:36px; padding:0 12px; }
+    #root { flex:1 1 auto; min-height:0; } .stage { display:block; height:100%; padding:0; }
+    .phone { width:100%; height:100%; border:0; border-radius:0; } .pnote { display:none; }
+  }
   .compose { background:var(--lime-soft); } .compose .shout span { margin-top:4px; }
   .tag.cyan { background:#C9F7F0; border-color:#00786A; } .tag.pink { background:#FFE0EC; border-color:#C2185B; }
 </style>
@@ -525,7 +533,9 @@ function morePage(){
 }
 function phoneNote(){ return '<aside class="pnote"><div class="think" style="margin-top:0"><h3>手機和電腦差在哪（我的假設）</h3><ol style="margin:0;padding-left:22px"><li>模組完全一樣，只是左側邊欄變成下面一排五格。</li><li>下面固定放最常用的四個：通知、公告、日誌、待辦；其他都收在「更多」。</li><li>電腦上並排的卡片，手機上一張一張往下排。</li><li>寬的表格（四店總覽、交辦清單）在手機上先用左右滑，之後可以改成一店一張卡。</li><li>店員幾乎只用手機；店長兩邊都用；辦公室主要用電腦。</li></ol></div><p class="muted small" style="margin-top:14px">上面黑色那排可以切「電腦／手機」和三種身分，同一頁兩邊對照著看。</p></aside>'; }
 function render(){ render0(); filterNews(); }
+var realPhone = window.matchMedia("(max-width:640px)");
 function render0(){
+  if(realPhone.matches) device="phone"; // 真的用手機開：直接滿版，不畫手機外框
   if(page==="more" && device!=="phone") page="inbox";
   if(page!=="more" && !canSee(page)) page="inbox";
   $("switch").innerHTML='<b>側邊欄版試玩</b>我現在是：'+ROLES.map(function(r){ return '<button data-role="'+r[0]+'" aria-pressed="'+(role===r[0])+'">'+r[1]+'</button>'; }).join("")+'<span class="dev">用什麼看：<button data-dev="pc" aria-pressed="'+(device==="pc")+'">電腦</button><button data-dev="phone" aria-pressed="'+(device==="phone")+'">手機</button></span>';
