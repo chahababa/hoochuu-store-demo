@@ -545,7 +545,7 @@ P.orders = function(){
 function logOrderForm(){ var n = orderFor ? byId(NEED,orderFor) : null;
   return '<div class="compose"><label class="field"><b>哪家廠商</b><input id="ov" type="text" placeholder="例如：麵包廠" value="'+(n?n.vendor:'')+'"></label><label class="field"><b>叫了什麼、多少</b><input id="oi" type="text" placeholder="例如：漢堡 60 個" value="'+(n?n.item+' ':'')+'"></label><label class="field"><b>什麼時候到</b><input id="oa" type="text" placeholder="例如：1/2（六）"></label><div class="field"><b>交給誰</b><div class="checks"><select id="ot"><option>明天早班</option>'+CREW.map(function(x){ return '<option>'+x+'</option>'; }).join("")+'</select></div></div><div class="acts">'+act("寫進日誌","lg:osave",true)+act("先不寫","lg:cancel")+'</div></div>'; }
 function logEvents(){
-  var ev = EV0.filter(function(e){ return e[1]==="公告"; }), nm = { out:"值日生外場", in:"值日生內場", weekly:"週清", food:"餐點檢查", monthly:"月清" };
+  var ev = EV0.filter(function(e){ return e[1]==="公告"; }), nm = { open:"開店檢查", out:"值日生外場", in:"值日生內場", weekly:"週清", food:"餐點檢查", monthly:"月清" };
   TASKS.forEach(function(t){ if(t.done) ev.push([t.done.at,"檢查表","cyan",t.name,t.done.who+"｜"+nm[t.list]]); });
   TODOS.forEach(function(t){ if(t.done) ev.push([t.done.at,"待辦","cyan",t.name,t.done.who+"｜店內待辦"]); });
   LOGD.notes.forEach(function(n){ ev.push([n.at,"留言","",n.text+(n.types&&n.types.length?' <span class="tys">'+n.types.map(function(x){ return '<i class="ty">'+x+'</i>'; }).join("")+'</span>':''),n.who+" 寫的"]); });
@@ -590,10 +590,22 @@ P.log = function(){
 };
 
 // ===== 檢查表：每天、每週固定要做的（紙本檢查表搬上來）。跟「店內待辦」是兩回事（社長 12/31）=====
-var CHECK_TABS = [["out","值日生 外場"],["in","值日生 內場"],["weekly","週清"],["food","餐點檢查"],["monthly","月清"]];
-var CHECK_ZONES = { out:["外場","櫃台","飲料"], in:["組合","煎台","備料"], weekly:["煎台","組合","飲料","外場"], food:[], monthly:["內場","外場"] };
+var CHECK_TABS = [["open","開店"],["out","值日生 外場"],["in","值日生 內場"],["weekly","週清"],["food","餐點檢查"],["monthly","月清"]];
+var CHECK_ZONES = { open:["外場","內場"], out:["外場","櫃台","飲料"], in:["組合","煎台","備料"], weekly:["煎台","組合","飲料","外場"], food:[], monthly:["內場","外場"] };
 var CREW = ["阿寶","小美","阿凱","小安","阿哲","小雨","小蓁","阿樂"];
 var TASKS = [
+  // 開店｜照社長給的舊筆記前兩段（到店先巡一圈、內場上站檢查），社長 1/1 決定。sup 是整理時補上的，原筆記沒有
+  { id:"p1", list:"open", zone:"外場", name:"招牌燈有開", done:{who:"阿寶",at:"06:35"} },
+  { id:"p2", list:"open", zone:"外場", name:"地面、玻璃整潔", done:{who:"小美",at:"06:50"} },
+  { id:"p3", list:"open", zone:"外場", name:"海報有貼好、沒有破損" },
+  { id:"p4", list:"open", zone:"外場", name:"店面看起來乾淨整齊" },
+  { id:"p5", list:"open", zone:"外場", name:"廁所整潔（臉盆、垃圾桶、衛生紙）" },
+  { id:"p6", list:"open", zone:"外場", name:"門口地面乾燥不滑，雨天放傘架", sup:true },
+  { id:"p7", list:"open", zone:"內場", name:"每樣原物料看過，沒有壞掉" },
+  { id:"p8", list:"open", zone:"內場", name:"進貨先進先出、放對位置" },
+  { id:"p9", list:"open", zone:"內場", name:"頭髮紮進帽子裡，不外露" },
+  { id:"p10", list:"open", zone:"內場", name:"冰箱溫度正常，昨晚進的貨都有冰", sup:true },
+  { id:"p11", list:"open", zone:"內場", name:"煎台、飲料台、組合台備料到位", sup:true },
   // 值日生檢查表｜外場那一張
   { id:"o1", list:"out", zone:"外場", name:"外場收尾", items:"玻璃擦乾淨、書報架整理、補黑板、桌面和送餐檯面擦拭並放整齊、酒精洗碗精洗手乳廁所濕紙巾補滿、廁所清潔（洗手台、馬桶、地板）、收店面和「多的」廁所和備料區垃圾、地板掃拖", done:{who:"小安",at:"13:55"} },
   { id:"o2", list:"out", zone:"櫃台", name:"櫃台收尾", items:"平板螢幕擦拭並充電、外帶包材補齊、冰桶洗淨、洗碗機洗淨通風關機、內場掃拖、收內場和飲料區垃圾回收蛋盤", done:{who:"小美",at:"14:05"} },
@@ -703,10 +715,10 @@ function ckTab(){ return CHECK_TABS.filter(function(x){ return x[0]===checkTab; 
 function ckLog(text){ CHECK_LOG.unshift({ at:nowT(), who:"店長 阿寶", text:ckTab()+"｜"+text }); }
 function ckLogRows(){ return CHECK_LOG.length ? CHECK_LOG.map(function(x){ return li(x.text, x.who+"｜"+x.at); }).join("") : '<p class="muted small">還沒改過。</p>'; }
 function whoAmI(){ return role==="staff" ? "小美" : "阿寶"; }
-function taskSec(t){ return t.list==="weekly" || t.list==="monthly" ? "weekly" : t.kind==="confirm" ? "confirm" : t.solo ? "solo" : t.wk ? "today" : "daily"; }
+function taskSec(t){ return t.list==="weekly" || t.list==="monthly" || t.list==="open" ? "weekly" : t.kind==="confirm" ? "confirm" : t.solo ? "solo" : t.wk ? "today" : "daily"; }
 function taskRow(t){
   var sec = taskSec(t);
-  var chips = sec==="daily" || sec==="confirm" ? '' : '<span class="tys"><i class="ty">'+t.zone+'</i>'+(t.wk?'<i class="ty">每週'+t.wk+'</i>':'')+(t.late?'<i class="ty src">'+t.late+'</i>':'')+'</span>';
+  var chips = sec==="daily" || sec==="confirm" ? '' : '<span class="tys"><i class="ty">'+t.zone+'</i>'+(t.wk?'<i class="ty">每週'+t.wk+'</i>':'')+(t.late?'<i class="ty src">'+t.late+'</i>':'')+(t.sup?'<i class="ty src">補的，原筆記沒有</i>':'')+'</span>';
   var acts = isOffice() ? '' : '<span class="tacts">'+act(sec==="daily"?"這區做完":sec==="confirm"?"確認了":"做完","tk:done:"+t.id,true)+(role==="mgr"?act("今天不用做","tk:skip:"+t.id):'')+'</span>';
   return '<div class="task'+(t.solo?" solo":"")+(role==="mgr"?" two":"")+'"><span class="t">'+t.name+(t.items?'<small>'+t.items+'</small>':'')+chips+'</span>'+acts+'</div>';
 }
@@ -715,7 +727,7 @@ P.checks = function(){
   var storeSeg = isOffice() ? '<div class="seg">'+ALL4.map(function(st){ return '<button data-act="tk:store:'+st+'" aria-pressed="'+(taskStore===st)+'">'+st+'</button>'; }).join("")+'</div>' : '';
   var tabSeg = '<div class="c12"><div class="seg slide">'+CHECK_TABS.map(function(x){ return '<button data-act="tk:tab:'+x[0]+'" aria-pressed="'+(checkTab===x[0])+'">'+(device==="phone"?({out:"值日外場",in:"值日內場",food:"餐點"})[x[0]]||x[1]:x[1])+'</button>'; }).join("")+'</div></div>';
   var top = head("檢查表", (isOffice()?taskStore:"一店")+"｜12/31（四）", storeSeg+(role==="mgr"&&!checkEdit?act("改清單","ck:edit"):""))+
-    status("v1","先做一店的五張：值日生外場、值日生內場、週清、餐點檢查、月清。項目照一店現在的紙本。值日生一區做完按一次，重要的幾件單獨勾。"+(isOffice()?"辦公室只能看，不能打勾。點上面的店名，可以先看二店、中山、敦南的值日生表。":"手機上直接按就記你的名字；店裡的平板要先點名字（平板之後再談）。"));
+    status("v1","先做一店的六張：開店、值日生外場、值日生內場、週清、餐點檢查、月清。開店那張照社長的舊筆記，其他照一店現在的紙本。值日生一區做完按一次，重要的幾件單獨勾。"+(isOffice()?"辦公室只能看，不能打勾。點上面的店名，可以先看二店、中山、敦南的值日生表。":"手機上直接按就記你的名字；店裡的平板要先點名字（平板之後再談）。"));
   if(isOffice() && taskStore!=="一店"){
     var dz = ["內場","外場","其他"], dAll = TASKS.filter(function(t){ return t.store===taskStore; }), dL = dAll.filter(function(t){ return !taskZone || t.zone===taskZone; });
     var dSec = function(key, title){ var l = dL.filter(function(t){ return taskSec(t)===key; }); return l.length ? '<p class="sec">'+title+'</p>'+l.map(taskRow).join("") : ''; };
@@ -731,7 +743,7 @@ P.checks = function(){
     var all = TASKS.filter(function(t){ return t.list===checkTab; }), zs = checkTab==="food" ? ["早上","下午"] : CHECK_ZONES[checkTab];
     var eRow = function(t){
       if(ckId===t.id) return '<div class="field" style="padding:12px 0;border-bottom:1px solid var(--line)"><b>名稱</b><input id="ckn" type="text" value="'+t.name+'">'+(t.items?'<b>這一區的細項（給人看的，用頓號分開）</b><textarea id="cki" rows="4">'+t.items+'</textarea>':'')+'<div class="acts">'+act("存起來","ck:save:"+t.id,true)+act("取消","ck:cancel")+'</div></div>';
-      return '<div class="task two"><span class="t">'+t.name+(t.items?'<small>'+t.items+'</small>':'')+'<span class="tys">'+(t.zone||t.when?'<i class="ty">'+(t.zone||t.when)+'</i>':'')+(t.kind==="confirm"&&checkTab!=="food"?'<i class="ty">值日生確認</i>':'')+(t.solo?'<i class="ty">單獨勾</i>':'')+(t.added?'<i class="ty src">店長加的</i>':'')+'</span></span><span class="tacts">'+act("改字","ck:ren:"+t.id)+act("拿掉","ck:del:"+t.id)+'</span></div>'; };
+      return '<div class="task two"><span class="t">'+t.name+(t.items?'<small>'+t.items+'</small>':'')+'<span class="tys">'+(t.zone||t.when?'<i class="ty">'+(t.zone||t.when)+'</i>':'')+(t.kind==="confirm"&&checkTab!=="food"?'<i class="ty">值日生確認</i>':'')+(t.solo?'<i class="ty">單獨勾</i>':'')+(t.sup?'<i class="ty src">補的，原筆記沒有</i>':'')+(t.added?'<i class="ty src">店長加的</i>':'')+'</span></span><span class="tacts">'+act("改字","ck:ren:"+t.id)+act("拿掉","ck:del:"+t.id)+'</span></div>'; };
     var goneRows = all.filter(function(t){ return t.gone; }).map(function(t){ return '<div class="task"><span class="t gone">'+t.name+'</span><span class="tacts">'+act("放回來","ck:back:"+t.id)+'</span></div>'; }).join("");
     return top+'<div class="grid">'+tabSeg+
       '<div class="card c8 compose"><h3>改一店的「'+ckTab()+'」</h3><p class="muted small">店長只能改自己店的。改了馬上換，今天已經打的勾不會不見。'+(checkTab==="weekly"?"試玩版只列今天（週四）的。":"")+'</p>'+all.filter(function(t){ return !t.gone; }).map(eRow).join("")+
@@ -753,15 +765,15 @@ P.checks = function(){
     return isOffice() ? li(t.name, sub) : row({ key:"k:"+t.id, kind:"tdone", ref:t, title:t.name, sub:sub, tag:'' }); }).join("");
   return top+'<div class="grid">'+
     pins.map(function(a){ return '<div class="c12 shout">特別叮囑：'+a.body+'<span>'+a.by+'｜放到'+a.pin+'</span></div>'; }).join("")+tabSeg+
-    '<div class="card c12"><h3>'+({out:"值日生外場做到哪",in:"值日生內場做到哪",weekly:"週四的週清做到哪",food:"今天的餐點檢查做到哪",monthly:"12 月的月清做到哪"})[checkTab]+'</h3><div class="prog"><b class="num">'+nDone+'／'+live.length+'</b>'+bar(Math.round(nDone/live.length*100))+'</div>'+(isOffice()?'':'<p class="muted small">你按的會記成「'+whoAmI()+'」和現在的時間。</p>')+'</div>'+
+    '<div class="card c12"><h3>'+({open:"今天的開店檢查做到哪",out:"值日生外場做到哪",in:"值日生內場做到哪",weekly:"週四的週清做到哪",food:"今天的餐點檢查做到哪",monthly:"12 月的月清做到哪"})[checkTab]+'</h3><div class="prog"><b class="num">'+nDone+'／'+live.length+'</b>'+bar(Math.round(nDone/live.length*100))+'</div>'+(isOffice()?'':'<p class="muted small">你按的會記成「'+whoAmI()+'」和現在的時間。</p>')+'</div>'+
     '<div class="card c8"><h3>還沒做的'+(todoL.length?'<span class="tag red">'+todoL.length+'</span>':'')+'</h3>'+zoneChips+
-      (todoL.length ? (checkTab==="food" ? whenSec("早上")+whenSec("下午") : checkTab==="weekly" ? '<p class="sec">今天（週四）要清的｜一件一個勾。沒做完的留到週五補</p>'+todoL.map(taskRow).join("") : checkTab==="monthly" ? '<p class="sec">店會那天要清的｜一件一個勾。沒做完的留著，做完才消失</p><p class="muted small">試玩版假裝今天是 12 月的店會。</p>'+todoL.map(taskRow).join("") : sec("daily","一區做完按一次")+sec("solo","一定要單獨勾")+sec("today","今天（週四）才有")+sec("confirm","值日生確認｜一件一個勾")+(checkTab==="in"&&!taskZone?'<p class="muted small">今天沒有的：冰太空漢堡到「多的」（二、五、日）、換油（一、五）。</p>':'')) : '<p class="empty">'+(taskZone?taskZone+"的都做完了。":"今天的都做完了。")+'</p>')+'</div>'+
+      (todoL.length ? (checkTab==="food" ? whenSec("早上")+whenSec("下午") : checkTab==="open" ? '<p class="sec">開店時檢查｜一件一個勾</p><p class="muted small">草稿：照社長的舊筆記排的，等一店店長看過。</p>'+todoL.map(taskRow).join("") : checkTab==="weekly" ? '<p class="sec">今天（週四）要清的｜一件一個勾。沒做完的留到週五補</p>'+todoL.map(taskRow).join("") : checkTab==="monthly" ? '<p class="sec">店會那天要清的｜一件一個勾。沒做完的留著，做完才消失</p><p class="muted small">試玩版假裝今天是 12 月的店會。</p>'+todoL.map(taskRow).join("") : sec("daily","一區做完按一次")+sec("solo","一定要單獨勾")+sec("today","今天（週四）才有")+sec("confirm","值日生確認｜一件一個勾")+(checkTab==="in"&&!taskZone?'<p class="muted small">今天沒有的：冰太空漢堡到「多的」（二、五、日）、換油（一、五）。</p>':'')) : '<p class="empty">'+(taskZone?taskZone+"的都做完了。":"今天的都做完了。")+'</p>')+'</div>'+
     '<div class="card c4 done"><h3>做完的</h3>'+(doneRows ? '<div>'+doneRows+'</div>'+(isOffice()?'':'<p class="muted small">點一件可以取消打勾或換人。</p>') : '<p class="muted small">還沒有。</p>')+'</div>'+
     '<div class="card c12"><h3>衛生自主檢查 22 項</h3><p class="muted small">這一張不搬進來，照現在的做法填（店長或組長掃 QR 填的那一頁）。這裡只放一顆按鈕連過去，填的紀錄還是存在原本的地方。</p><div class="acts"><button class="btn" data-toast="試玩版：會開現在掃 QR 填的那一頁（新分頁）">開衛生自主檢查 ↗</button></div></div>'+
     (isMgr()?'<div class="card c12"><h3>衛生局資料準備檢核表</h3><p class="muted small">衛生局來查之前，用來對文件有沒有備齊的那一張。不搬進來，這裡只放一顆按鈕連到原本那一頁。店員看不到這一塊。</p><div class="acts"><button class="btn" data-toast="試玩版：會開原本那一頁檢核表（新分頁）">開衛生局檢核表 ↗</button></div></div>':'')+
     (isOffice()?'<div class="card c12"><h3>店長改過的清單</h3>'+ckLogRows()+'<p class="muted small">檢查表的項目由店長改自己店的，辦公室只能看。（社長 1/1 決定）</p></div>':'')+
-    card("c12","之後會加進來的",'<p class="muted small">其他查到的表，還沒決定做不做：</p><div class="chips"><span class="chip">開店檢查（還沒有表）</span><span class="chip">二店、中山、敦南的週清表（找不到檔案，要問店長）</span></div><p class="muted small">改清單：店長按右上「改清單」改自己店的。（社長 1/1 決定）</p>',"later")+'</div>'+
-    think(["檢查表是另一個模組，跟店內待辦分開。（社長 12/31 決定）","第一版先做一店的五張：值日生外場、值日生內場、週清、餐點檢查、月清。（社長 12/31 決定）項目照一店現在的紙本，沒有自己編。","紙本外場那張 37 項、內場那張 34 項。照「一區做完按一次」，外場變成 12 個勾、內場 14 個勾；每一區的細項列在下面給人看。","一定要單獨勾的是我挑的：保險箱 2 萬、冷氣電扇、「多的」有關、小門有關、關瓦斯、冷凍冰箱插頭、冰箱溫度。要加要減請跟我說。","「值日生確認」是紙本最上面那幾格：客訴有沒有記、耗損有沒有記、週清做完沒。一件一個勾。","固定星期幾才有的，那天才出現：冰太空漢堡（二五日）、換油（一五）。","叫漢堡紙本寫二、四、六，但現在是每天叫，所以改成每天都出現、單獨勾。（社長 12/31 決定）","週清照紙本：每天的項目不一樣，一件一個勾；沒做完的留到週五補。","紙本是一張一個值日生簽名。這裡改成誰做誰按，每個勾都記名字和時間。","餐點檢查是紙本工作日誌上的那一格，早上、下午各兩個勾（餐點、飲料）。社長 12/31 說檢查不要放在門市日誌，搬來這裡。","月清照紙本：每月店會那天做，內場 6 項、外場 12 項，一件一個勾。（社長 12/31 決定放進第一版）","月清：店會是哪一天由店長設定，那天這一張才有東西；沒做完的留著，直到做完或店長標不用做。（社長 1/1 確認）","衛生自主檢查 22 項不搬進來，維持掃 QR 填，這裡放一顆按鈕連過去。等四家店都用這個系統了再談併進來。（社長 12/31 決定）","衛生局資料準備檢核表也不搬，放一顆按鈕連過去。（社長 1/1 決定）我先假設只有店長和辦公室看得到這顆按鈕。","店員的手機也可以打勾。（社長 12/31 決定）店長可以標「今天不用做」。辦公室只能看。","項目要加、要拿掉、要改字：店長按右上的「改清單」改自己店的，辦公室看得到改了什麼。（社長 1/1 決定）"]);
+    card("c12","之後會加進來的",'<p class="muted small">其他查到的表，還沒決定做不做：</p><div class="chips"><span class="chip">二店、中山、敦南的週清表（找不到檔案，要問店長）</span></div><p class="muted small">改清單：店長按右上「改清單」改自己店的。（社長 1/1 決定）</p>',"later")+'</div>'+
+    think(["檢查表是另一個模組，跟店內待辦分開。（社長 12/31 決定）","開店檢查是新加的一張，照社長給的舊筆記前兩段：到店先巡一圈（外場 6 項）、內場上站檢查（內場 5 項），一件一個勾。（社長 1/1 決定）有 3 項是整理筆記時補上的，畫面上有標出來，不要的話店長可以用「改清單」拿掉。","舊筆記另外三段先不放：營業中幾點做什麼（時間像是以前的）、打烊前確認（值日生表已經有）、值班全程盯的（是原則，之後當值班教材）。","第一版先做一店的五張：值日生外場、值日生內場、週清、餐點檢查、月清。（社長 12/31 決定）項目照一店現在的紙本，沒有自己編。","紙本外場那張 37 項、內場那張 34 項。照「一區做完按一次」，外場變成 12 個勾、內場 14 個勾；每一區的細項列在下面給人看。","一定要單獨勾的是我挑的：保險箱 2 萬、冷氣電扇、「多的」有關、小門有關、關瓦斯、冷凍冰箱插頭、冰箱溫度。要加要減請跟我說。","「值日生確認」是紙本最上面那幾格：客訴有沒有記、耗損有沒有記、週清做完沒。一件一個勾。","固定星期幾才有的，那天才出現：冰太空漢堡（二五日）、換油（一五）。","叫漢堡紙本寫二、四、六，但現在是每天叫，所以改成每天都出現、單獨勾。（社長 12/31 決定）","週清照紙本：每天的項目不一樣，一件一個勾；沒做完的留到週五補。","紙本是一張一個值日生簽名。這裡改成誰做誰按，每個勾都記名字和時間。","餐點檢查是紙本工作日誌上的那一格，早上、下午各兩個勾（餐點、飲料）。社長 12/31 說檢查不要放在門市日誌，搬來這裡。","月清照紙本：每月店會那天做，內場 6 項、外場 12 項，一件一個勾。（社長 12/31 決定放進第一版）","月清：店會是哪一天由店長設定，那天這一張才有東西；沒做完的留著，直到做完或店長標不用做。（社長 1/1 確認）","衛生自主檢查 22 項不搬進來，維持掃 QR 填，這裡放一顆按鈕連過去。等四家店都用這個系統了再談併進來。（社長 12/31 決定）","衛生局資料準備檢核表也不搬，放一顆按鈕連過去。（社長 1/1 決定）我先假設只有店長和辦公室看得到這顆按鈕。","店員的手機也可以打勾。（社長 12/31 決定）店長可以標「今天不用做」。辦公室只能看。","項目要加、要拿掉、要改字：店長按右上的「改清單」改自己店的，辦公室看得到改了什麼。（社長 1/1 決定）"]);
 };
 
 // ===== 撿貨備料：填數量的四張表，每張可以選開或不開（社長 12/31）。品項之後跟多店系統同一份，這裡是假資料 =====
