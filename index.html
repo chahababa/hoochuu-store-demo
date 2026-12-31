@@ -53,6 +53,7 @@
   .tag.red { background:var(--red); border-color:var(--red); color:var(--white); } .tag.yellow { background:var(--yellow-soft); border-color:var(--yellow); color:var(--yellow); }
   .tag.purple { background:var(--purple-soft); border-color:var(--purple); }
   .shout { padding:14px 18px; border-radius:var(--r); background:var(--ink); color:var(--lime); font-size:21px; font-weight:700; }
+  .pic { display:flex; align-items:center; justify-content:center; width:240px; max-width:100%; height:130px; margin:8px 0; border:2px solid var(--ink); border-radius:var(--r); background:repeating-linear-gradient(45deg,var(--paper),var(--paper) 10px,var(--white) 10px,var(--white) 20px); color:var(--soft); font-size:14px; text-align:center; padding:8px; }
   .shout span { display:block; color:var(--white); font-size:14px; font-weight:400; }
   .li { display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid var(--line); }
   .li:last-child { border-bottom:0; } .li .t { flex:1 1 auto; min-width:0; } .li .t small { display:block; color:var(--soft); font-size:14px; }
@@ -204,19 +205,21 @@ var ANN = [
   { id:"a2", types:["店鋪項目"], title:"今天 11 點有大單", by:"店長 阿寶", from:"mgr", at:"今天 07:10", aud:"all", stores:["一店"], pin:"今天", body:"今天 11 點有大單 30 份，飲料先做。", read:{staff:true,mgr:true,office:true}, readAt:{staff:"今天 07:25",mgr:"今天 07:10"}, others:["阿凱","小安","阿哲","小雨","阿樂"] },
   { id:"a1", types:["店鋪項目"], title:"元旦營業時間", by:"辦公室 小芸", from:"office", at:"12/30 16:20", aud:"all", stores:ALL4, pin:"", body:"1/1（五）四家店都照常營業，提早到 13:00 打烊。外送平台的時間辦公室會改，店裡不用動。", read:{staff:false,mgr:false,office:true}, readAt:{}, others:["阿凱","小安"] },
   { id:"a3", types:["好初行政"], title:"1 月店長聚時間調查", by:"辦公室 小芸", from:"office", at:"12/30 11:05", aud:"mgr", stores:ALL4, pin:"", body:"1 月店長聚想訂在 1/12 或 1/14 下午，哪一天可以請跟辦公室說。", read:{staff:true,mgr:false,office:true}, readAt:{}, others:[] },
-  { id:"a5", types:["餐點"], title:"1/5 起三項餐點調價", by:"辦公室 小芸", from:"office", at:"12/28 15:30", aud:"all", stores:ALL4, pin:"", body:"1/5（二）起，起司蛋餅、鮪魚蛋吐司、鮮奶茶各調 5 元。新的價目貼紙 1/4 前會送到店裡，1/4 打烊後換上。", read:{staff:true,mgr:true,office:true}, readAt:{staff:"12/28 16:02",mgr:"12/28 15:41"}, others:[] },
+  { id:"a5", types:["餐點"], title:"1/5 起三項餐點調價", pic:"新的價目貼紙", by:"辦公室 小芸", from:"office", at:"12/28 15:30", aud:"all", stores:ALL4, pin:"", body:"1/5（二）起，起司蛋餅、鮪魚蛋吐司、鮮奶茶各調 5 元。新的價目貼紙 1/4 前會送到店裡，1/4 打烊後換上。", read:{staff:true,mgr:true,office:true}, readAt:{staff:"12/28 16:02",mgr:"12/28 15:41"}, others:[] },
   { id:"a4", types:["工作流程"], title:"12 月盤點日期", by:"辦公室 小芸", from:"office", at:"12/26 10:00", aud:"all", stores:ALL4, pin:"", body:"12 月盤點訂在 12/31 打烊後，盤點表會在前一天發給店長。", read:{staff:true,mgr:true,office:true}, readAt:{staff:"12/26 14:10",mgr:"12/26 10:30"}, others:[] }
 ];
 var ASG = [
   { id:"t1", types:["工作流程"], src:"總部交辦", title:"年終盤點表確認", store:"一店", due:"12/30", due2:"1/4", left:"過期 1 天", tone:"red", state:"執行中", note:"", desc:"把 12 月盤點表每一項對過一次，確認沒問題後在這裡回報。" },
   { id:"t2", types:["人事相關"], src:"總部交辦", title:"1 月排班表交出來", store:"一店", due:"1/2", due2:"1/5", left:"剩 2 天", tone:"yellow", state:"待處理", note:"", desc:"1 月班表排好後在多店系統公告，再回來按「做完了」。" },
-  { id:"t3", types:["好初行政"], src:"總部交辦", title:"制服尺寸回報", store:"一店", due:"1/8", due2:"1/12", left:"1/8 前", tone:"", state:"待處理", note:"", desc:"問每位夥伴的圍裙和上衣尺寸，整理好傳給辦公室。" },
+  { id:"t3", types:["好初行政"], src:"總部交辦", title:"制服尺寸回報", pic:"尺寸對照表", store:"一店", due:"1/8", due2:"1/12", left:"1/8 前", tone:"", state:"待處理", note:"", desc:"問每位夥伴的圍裙和上衣尺寸，整理好傳給辦公室。" },
   { id:"t7", types:["人事相關"], src:"總部交辦", title:"1 月排班表交出來", store:"中山", due:"1/2", due2:"1/5", left:"剩 2 天", tone:"yellow", state:"有問題", note:"還有兩位沒給班", desc:"1 月班表排好後在多店系統公告，再回來按「做完了」。" },
   { id:"t4", types:["工作流程"], src:"總部交辦", title:"年終盤點表確認", store:"中山", due:"12/30", due2:"1/4", left:"過期 1 天", tone:"red", state:"待處理", note:"", desc:"把 12 月盤點表每一項對過一次，確認沒問題後在這裡回報。" },
   { id:"t5", types:["工作流程"], src:"總部交辦", title:"年終盤點表確認", store:"二店", due:"12/30", due2:"1/4", left:"12/30 前", tone:"", doneAt:"12/29 17:40", state:"完成", note:"", desc:"" },
   { id:"t6", types:["工作流程"], src:"總部交辦", title:"年終盤點表確認", store:"敦南", due:"12/30", due2:"1/4", left:"12/30 前", tone:"", doneAt:"12/30 09:15", state:"完成", note:"", desc:"" }
 ];
 var closeSent = false, openKey = "", probFor = "";
+function pic(t){ return t.pic ? '<div class="pic">照片：'+t.pic+'<br>（試玩版用假圖）</div>' : ''; }
+function picField(id,on){ return '<div class="field"><b>照片（可以不放）</b><div class="checks"><label><input type="checkbox" id="'+id+'"'+(on?" checked":"")+'> 附一張照片</label><span class="muted small">正式版是按一下選照片或直接拍</span></div></div>'; }
 function esc(s){ return String(s).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
 function byId(arr,id){ return arr.filter(function(x){ return x.id===id; })[0]; }
 function inS1(a){ return a.stores.indexOf("一店")>=0; }
@@ -266,8 +269,8 @@ function row(it){
 }
 function expand(it){
   var t = it.ref;
-  if(it.kind==="ann") return '<p class="muted small">'+t.by+'｜'+t.at+'｜'+(t.aud==="mgr"?"只給店長":"給全部人")+'</p><p>'+t.body+'</p><div class="acts">'+act("我看過了","read:"+t.id,true)+'</div>';
-  if(it.kind==="nann") return '<p class="muted small">'+t.by+'｜'+t.at+'｜發給 '+(t.stores.length===4?"四家店":t.stores.join("、"))+'｜'+audText(t)+'｜'+t.types.join("、")+(t.pin?'｜特別叮囑到'+t.pin:'')+'</p><p>'+t.body+'</p>'+
+  if(it.kind==="ann") return '<p class="muted small">'+t.by+'｜'+t.at+'｜'+(t.aud==="mgr"?"只給店長":"給全部人")+'</p><p>'+t.body+'</p>'+pic(t)+'<div class="acts">'+act("我看過了","read:"+t.id,true)+'</div>';
+  if(it.kind==="nann") return '<p class="muted small">'+t.by+'｜'+t.at+'｜發給 '+(t.stores.length===4?"四家店":t.stores.join("、"))+'｜'+audText(t)+'｜'+t.types.join("、")+(t.pin?'｜特別叮囑到'+t.pin:'')+'</p><p>'+t.body+'</p>'+pic(t)+
     (isOffice() ? '' : t.read[role] ? '<p class="muted small">已看過，'+(t.readAt[role]||"12/30")+'</p>' : '<div class="acts">'+act("我看過了","read:"+t.id,true)+'</div>')+
     (isMgr() ? annStats(t)+'<div class="acts">'+act("複製到 LINE","line:"+t.id)+(isOffice()||t.from===role?act("撤回","recall:"+t.id):'')+'</div>' : '');
   if(it.kind==="tdone"){
@@ -276,14 +279,14 @@ function expand(it){
   }
   if(it.kind==="close") return '<p>日結要在多店系統送。送出後，這一件會自己從這裡消失。</p><div class="acts">'+act("開多店系統去送 ↗","close",true)+'</div>';
   if(it.kind==="asg"){
-    var h = '<p>'+t.desc+'</p><p class="muted small">'+t.src+'｜'+t.types.join("、")+'｜期限 '+t.due+'｜現在：'+t.state+'</p>'+(t.note?'<p class="muted small">我回報的問題：'+esc(t.note)+'</p>':'');
+    var h = '<p>'+t.desc+'</p>'+pic(t)+'<p class="muted small">'+t.src+'｜'+t.types.join("、")+'｜期限 '+t.due+'｜現在：'+t.state+'</p>'+(t.note?'<p class="muted small">我回報的問題：'+esc(t.note)+'</p>':'');
     if(t.state==="完成") return h+'<p class="muted small">做完了'+(t.doneAt?'，'+t.doneAt:'')+'</p>';
     if(t.state==="取消") return h+'<p class="muted small">辦公室取消了這件交辦，不用做了。</p>';
     if(probFor===t.id) return h+'<label class="small" for="why"><b>卡在哪裡？寫一句給辦公室</b></label><textarea id="why" rows="2" placeholder="例如：還有兩位沒給班"></textarea><div class="acts">'+act("送出","asg:"+t.id+":send",true)+act("先不回報","asg:"+t.id+":back")+'</div>';
     return h+'<div class="acts">'+(t.state==="待處理"?act("開始做","asg:"+t.id+":start"):'')+act("做完了","asg:"+t.id+":done",true)+(t.state!=="有問題"?act("有問題","asg:"+t.id+":prob"):'')+'</div>';
   }
   if(it.kind==="oasg"){
-    var o = '<p>'+t.desc+'</p><p class="muted small">交辦給 '+t.store+' 店長｜'+t.src+'｜'+t.types.join("、")+'｜期限 '+t.due+'｜現在：'+t.state+'</p>'+(t.note?'<p><b>店長回報：</b>'+esc(t.note)+'</p>':'');
+    var o = '<p>'+t.desc+'</p>'+pic(t)+'<p class="muted small">交辦給 '+t.store+' 店長｜'+t.src+'｜'+t.types.join("、")+'｜期限 '+t.due+'｜現在：'+t.state+'</p>'+(t.note?'<p><b>店長回報：</b>'+esc(t.note)+'</p>':'');
     if(t.state==="完成") return o+'<p class="muted small">店長回報做完了'+(t.doneAt?'，'+t.doneAt:'')+'</p><div class="acts">'+act("沒做好，退回待處理","oasg:"+t.id+":reopen")+'</div>';
     if(t.state==="取消") return o+'<p class="muted small">這件已經取消，留著當紀錄。</p>';
     return o+'<div class="acts">'+act("期限延到 "+t.due2,"oasg:"+t.id+":delay",true)+'<button class="btn" data-toast="試玩版：複製一段提醒，自己貼到店長群組">複製提醒到 LINE</button>'+act("取消這件交辦","oasg:"+t.id+":cancel")+'</div>';
@@ -302,7 +305,7 @@ function doAct(s){
     if(p[1]==="cancel") composing="";
     if(p[1]==="back") composing="form";
     if(p[1]==="next"){
-      draft.title=$("nt").value.trim(); draft.body=$("nb").value.trim(); draft.pin=$("np").checked?$("nu").value:""; draft.types=picked("nt2");
+      draft.title=$("nt").value.trim(); draft.body=$("nb").value.trim(); draft.pin=$("np").checked?$("nu").value:""; draft.types=picked("nt2"); draft.pic=$("npic").checked?"你選的那一張":"";
       if(isOffice()){ draft.stores=[].map.call(document.querySelectorAll('[name="ns"]:checked'),function(x){ return x.value; }); var r=document.querySelector('[name="na"]:checked'); draft.aud=r?r.value:""; }
       if(!draft.title||!draft.body){ toast("標題和內容都要寫"); return; }
       if(!draft.types.length){ toast("要選這則是哪一類"); return; }
@@ -312,7 +315,7 @@ function doAct(s){
       composing="confirm";
     }
     if(p[1]==="pub"){ var id="n"+(++annSeq), me=role==="mgr";
-      ANN.unshift({ id:id, title:esc(draft.title), by:me?"店長 阿寶":"辦公室 小芸", from:role, at:nowT(), types:draft.types, aud:draft.aud, stores:draft.stores, pin:draft.pin, body:esc(draft.body), read:{staff:false,mgr:me,office:true}, readAt:{mgr:nowT()}, others:draft.aud==="mgr"?[]:["阿凱","小安","阿哲","小雨","小蓁","阿樂"] });
+      ANN.unshift({ id:id, title:esc(draft.title), by:me?"店長 阿寶":"辦公室 小芸", from:role, at:nowT(), types:draft.types, aud:draft.aud, stores:draft.stores, pin:draft.pin, pic:draft.pic, body:esc(draft.body), read:{staff:false,mgr:me,office:true}, readAt:{mgr:nowT()}, others:draft.aud==="mgr"?[]:["阿凱","小安","阿哲","小雨","小蓁","阿樂"] });
       composing=""; openKey="n:"+id; toast("發布了。要貼到 LINE 的話，按下面的「複製到 LINE」"); }
   }
   if(p[0]==="close"){ closeSent=true; openKey=""; toast("試玩版：會開多店系統。送出後這一件自己消失"); }
@@ -378,7 +381,7 @@ function doAct(s){
     if(p[1]==="cancel") acomposing="";
     if(p[1]==="back") acomposing="form";
     if(p[1]==="next"){
-      adraft.title=$("at").value.trim(); adraft.desc=$("ad").value.trim(); adraft.due=$("au").value; adraft.types=picked("at2");
+      adraft.title=$("at").value.trim(); adraft.desc=$("ad").value.trim(); adraft.due=$("au").value; adraft.types=picked("at2"); adraft.pic=$("apic").checked?"你選的那一張":"";
       adraft.stores=[].map.call(document.querySelectorAll('[name="as"]:checked'),function(x){ return x.value; });
       if(!adraft.title){ toast("要寫是什麼事"); return; }
       if(!adraft.types.length){ toast("要選這件事是哪一類"); return; }
@@ -386,7 +389,7 @@ function doAct(s){
       acomposing="confirm";
     }
     if(p[1]==="pub"){ var d=DUES[adraft.due];
-      adraft.stores.forEach(function(st){ ASG.push({ types:adraft.types, src:"總部交辦", id:"x"+(++asgSeq), title:esc(adraft.title), store:st, due:adraft.due, due2:d[2], left:d[0], tone:d[1], state:"待處理", fresh:true, note:"", desc:esc(adraft.desc)||"（沒有另外寫說明）" }); });
+      adraft.stores.forEach(function(st){ ASG.push({ types:adraft.types, src:"總部交辦", id:"x"+(++asgSeq), title:esc(adraft.title), store:st, due:adraft.due, due2:d[2], left:d[0], tone:d[1], state:"待處理", fresh:true, note:"", pic:adraft.pic, desc:esc(adraft.desc)||"（沒有另外寫說明）" }); });
       acomposing=""; asgStore="全部"; openKey=""; toast("交辦出去了。"+adraft.stores.length+" 家店各算一件，各自回報"); }
   }
   render();
@@ -420,7 +423,7 @@ P.inbox = function(){
 var composing = "", draft = null, newsQ = "", annSeq = 0;
 function composeCard(){
   var d = draft, chk = function(on){ return on?" checked":""; };
-  if(composing==="confirm") return '<div class="card c12 compose"><h3>發布前再看一次</h3><div class="shout">會發給：'+d.stores.join("、")+'｜'+audText(d)+(d.pin?'<span>會放在平板最上面當特別叮囑，放到'+d.pin+'</span>':'')+'</div><p class="muted small">類型：'+d.types.join("、")+'</p><p><b>'+esc(d.title)+'</b></p><p>'+esc(d.body)+'</p><div class="acts">'+act("確認發布","news:pub",true)+act("回去改","news:back")+'</div></div>';
+  if(composing==="confirm") return '<div class="card c12 compose"><h3>發布前再看一次</h3><div class="shout">會發給：'+d.stores.join("、")+'｜'+audText(d)+(d.pin?'<span>會放在平板最上面當特別叮囑，放到'+d.pin+'</span>':'')+'</div><p class="muted small">類型：'+d.types.join("、")+'</p><p><b>'+esc(d.title)+'</b></p><p>'+esc(d.body)+'</p>'+pic(d)+'<div class="acts">'+act("確認發布","news:pub",true)+act("回去改","news:back")+'</div></div>';
   return '<div class="card c12 compose"><h3>寫公告</h3>'+
     '<label class="field"><b>標題</b><input id="nt" type="text" value="'+esc(d.title)+'" placeholder="例如：元旦營業時間"></label>'+
     '<label class="field"><b>內容</b><textarea id="nb" rows="4" placeholder="要大家知道什麼、要做什麼">'+esc(d.body)+'</textarea></label>'+
@@ -428,6 +431,7 @@ function composeCard(){
       ? '<div class="field"><b>發給哪些店</b><div class="checks">'+ALL4.map(function(st){ return '<label><input type="checkbox" name="ns" value="'+st+'"'+chk(d.stores.indexOf(st)>=0)+'> '+st+'</label>'; }).join("")+'</div></div>'+
         '<div class="field"><b>給誰看</b><div class="checks"><label><input type="radio" name="na" value="all"'+chk(d.aud==="all")+'> 全部的人</label><label><input type="radio" name="na" value="mgr"'+chk(d.aud==="mgr")+'> 只給店長</label></div></div>'
       : '<p class="muted small">會發給：一店｜全部的人。店長只能發給自己店。</p>')+
+    picField("npic",d.pic)+
     typePick("nt2",d.types)+
     '<div class="field"><div class="checks"><label><input type="checkbox" id="np"'+chk(d.pin)+'> 放在平板最上面，當特別叮囑</label><label>放到 <select id="nu">'+["今天","明天","這週日"].map(function(x){ return '<option'+(d.pin===x?" selected":"")+'>'+x+'</option>'; }).join("")+'</select></label></div></div>'+
     '<div class="acts">'+act("下一步：確認發給誰","news:next",true)+act("先不寫","news:cancel")+'</div></div>';
@@ -449,7 +453,7 @@ P.news = function(){
     pins.map(function(a){ return '<div class="c12 shout">特別叮囑：'+a.body+'<span>'+a.by+'｜放到'+a.pin+'｜店裡平板的最上面也會有這一句</span></div>'; }).join("")+
     '<div class="card c12"><h3>全部公告'+(unread?'<span class="tag red">'+unread+' 則還沒看</span>':'')+'</h3><input id="q" class="q" type="search" placeholder="用關鍵字找公告" value="'+esc(newsQ)+'">'+typeChips(all,newsType,"nty")+
     '<div id="nlist">'+rows+'</div><p class="empty" id="nq0" hidden>找不到。換個字試試。</p></div></div>'+
-    think(["一張清單，新的在上面。點一則就在原地展開全文，當場按「我看過了」，按過會寫幾點看的。","店員只看得到給全部人的；「只給店長」的店員完全看不到，也找不到。","店長看得到自己店幾個人看過、誰還沒看；辦公室一家店一列。辦公室自己不用按「我看過了」。","寫公告：店長固定發給自己店的全部人；辦公室要選店、選「全部的人」或「只給店長」，沒選不能發。發布前會先給你看一次會發給誰。","店長和辦公室都可以勾「特別叮囑」，會放在公告最上面和店裡平板最上面。（社長 12/31 決定）只給店長的不能當特別叮囑。","「複製到 LINE」會提醒該貼到店內群組還是店長群組。","撤回：辦公室可以撤回任何一則，店長只能撤回自己發的。LINE 裡貼過的要自己收回。","每一則有類型，照 Notion 好初公布欄的 14 種，可以不只一類；清單上面可以點類型只看那一類。寫公告時一定要選。（社長 12/31 決定）","先沒放進來的：存草稿、重新通知、要按收到或填數字的回覆、放照片。"]);
+    think(["一張清單，新的在上面。點一則就在原地展開全文，當場按「我看過了」，按過會寫幾點看的。","店員只看得到給全部人的；「只給店長」的店員完全看不到，也找不到。","店長看得到自己店幾個人看過、誰還沒看；辦公室一家店一列。辦公室自己不用按「我看過了」。","寫公告：店長固定發給自己店的全部人；辦公室要選店、選「全部的人」或「只給店長」，沒選不能發。發布前會先給你看一次會發給誰。","店長和辦公室都可以勾「特別叮囑」，會放在公告最上面和店裡平板最上面。（社長 12/31 決定）只給店長的不能當特別叮囑。","「複製到 LINE」會提醒該貼到店內群組還是店長群組。","撤回：辦公室可以撤回任何一則，店長只能撤回自己發的。LINE 裡貼過的要自己收回。","每一則有類型，照 Notion 好初公布欄的 14 種，可以不只一類；清單上面可以點類型只看那一類。寫公告時一定要選。（社長 12/31 決定）","公告可以附照片（可以不放）。「複製到 LINE」只複製文字，照片要自己另外貼。（社長 12/31 決定：第一版只加放照片）","第一版不做的：存草稿、重新通知、要按收到或填數字的回覆。"]);
 };
 
 // ===== 門市日誌：上面是要填的格子，下面是自動排的時間線（社長 12/31：兩個都要）=====
@@ -674,10 +678,11 @@ function asgItem(t){
 }
 function assignCard(){
   var d = adraft;
-  if(acomposing==="confirm") return '<div class="card c12 compose"><h3>交辦前再看一次</h3><div class="shout">會交辦給：'+d.stores.join("、")+' 的店長｜期限 '+d.due+'<span>'+d.stores.length+' 家店各算一件，各自回報</span></div><p class="muted small">類型：'+d.types.join("、")+'</p><p><b>'+esc(d.title)+'</b></p>'+(d.desc?'<p>'+esc(d.desc)+'</p>':'')+'<div class="acts">'+act("確認交辦","asgn:pub",true)+act("回去改","asgn:back")+'</div></div>';
+  if(acomposing==="confirm") return '<div class="card c12 compose"><h3>交辦前再看一次</h3><div class="shout">會交辦給：'+d.stores.join("、")+' 的店長｜期限 '+d.due+'<span>'+d.stores.length+' 家店各算一件，各自回報</span></div><p class="muted small">類型：'+d.types.join("、")+'</p><p><b>'+esc(d.title)+'</b></p>'+(d.desc?'<p>'+esc(d.desc)+'</p>':'')+pic(d)+'<div class="acts">'+act("確認交辦","asgn:pub",true)+act("回去改","asgn:back")+'</div></div>';
   return '<div class="card c12 compose"><h3>交辦店長</h3>'+
     '<label class="field"><b>什麼事</b><input id="at" type="text" value="'+esc(d.title)+'" placeholder="例如：1 月排班表交出來"></label>'+
     '<label class="field"><b>說明（可以不寫）</b><textarea id="ad" rows="3" placeholder="要做到什麼程度、做完怎麼回報">'+esc(d.desc)+'</textarea></label>'+
+    picField("apic",d.pic)+
     typePick("at2",d.types)+
     '<div class="field"><b>交辦給哪幾家店</b><div class="checks">'+ALL4.map(function(st){ return '<label><input type="checkbox" name="as" value="'+st+'"'+(d.stores.indexOf(st)>=0?" checked":"")+'> '+st+'</label>'; }).join("")+'</div></div>'+
     '<div class="field"><b>期限</b><div class="checks"><select id="au">'+Object.keys(DUES).map(function(x){ return '<option'+(d.due===x?" selected":"")+'>'+x+'</option>'; }).join("")+'</select><span class="muted small">正式版是選日期</span></div></div>'+
@@ -697,7 +702,7 @@ P.assign = function(){
     (open.length ? '<div>'+open.map(function(t){ return row(asgItem(t)); }).join("")+'</div>' : '<p class="empty">'+(isOffice()?"這裡沒有還在進行的交辦。":"交辦給你的都做完了。")+'</p>')+
     (closed.length ? '<button class="fold" data-act="asgd">做完的和取消的（'+closed.length+'）<em>'+(asgDone?'▾':'▸')+'</em></button>'+(asgDone?'<div class="done">'+closed.map(function(t){ return row(asgItem(t)); }).join("")+'</div>':'') : '')+'</div>'+
     card("c12","門市健檢後要改善的項目",'<p class="muted small">之後會自動排進上面同一張清單，一樣在這裡回報。先看個樣子（還不能點）：</p>'+li("冰箱門膠條有黑垢","門市健檢｜要拍照回報",'<span class="tag yellow">剩 3 天</span>')+li("備料區分裝要標日期","門市健檢",'<span class="tag yellow">剩 3 天</span>'),"later")+'</div>'+
-    think(["店長看到「交辦給我的」，辦公室看到「我交辦出去的」，是同一份資料的兩面。店員看不到這一格。","排的順序：過期的最上面，再來是快到期的。辦公室這邊「有問題」的排最前面。","這裡和通知中心是同一件事，在哪邊按都一樣，兩邊一起變。","店長按「做完了」就直接算完成，不用辦公室再確認。（社長 12/31 決定）辦公室覺得沒做好，可以從「做完的」裡退回待處理。","做完的和取消的收在下面，要看再點開。通知中心只放沒做完的，這一頁查得到全部。","辦公室交辦：寫什麼事、說明（可以不寫）、選幾家店、選期限；送出前先看一次會交辦給誰。一次選三家店就是三件。","每一件有「從哪來」（總部交辦、門市健檢）和類型（跟公告同一套 14 種）；可以點類型只看那一類。交辦時一定要選類型。（社長 12/31 決定）","辦公室可以切「全部／一店／二店／中山／敦南」。期限只有辦公室能改。"]);
+    think(["店長看到「交辦給我的」，辦公室看到「我交辦出去的」，是同一份資料的兩面。店員看不到這一格。","辦公室交辦時可以附照片（可以不放），店長點開就看得到。（社長 12/31 決定）","排的順序：過期的最上面，再來是快到期的。辦公室這邊「有問題」的排最前面。","這裡和通知中心是同一件事，在哪邊按都一樣，兩邊一起變。","店長按「做完了」就直接算完成，不用辦公室再確認。（社長 12/31 決定）辦公室覺得沒做好，可以從「做完的」裡退回待處理。","做完的和取消的收在下面，要看再點開。通知中心只放沒做完的，這一頁查得到全部。","辦公室交辦：寫什麼事、說明（可以不寫）、選幾家店、選期限；送出前先看一次會交辦給誰。一次選三家店就是三件。","每一件有「從哪來」（總部交辦、門市健檢）和類型（跟公告同一套 14 種）；可以點類型只看那一類。交辦時一定要選類型。（社長 12/31 決定）","辦公室可以切「全部／一店／二店／中山／敦南」。期限只有辦公室能改。"]);
 };
 
 P.sop = function(){
