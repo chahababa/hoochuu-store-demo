@@ -66,6 +66,7 @@
   table { width:100%; border-collapse:collapse; } th,td { padding:10px 8px; text-align:left; border-bottom:1px solid var(--line); vertical-align:top; } th { font-size:14px; color:var(--faint); }
   .btn { min-height:46px; padding:0 16px; border:2px solid var(--ink); border-radius:var(--r); background:var(--white); font-weight:700; }
   .btn.main { background:var(--lime); }
+  a.btn { display:inline-flex; align-items:center; text-decoration:none; color:var(--ink); }
   .think { margin-top:26px; padding:14px 18px; border:2px dashed var(--purple); border-radius:var(--r); background:var(--purple-soft); font-size:15px; }
   .think h3 { font-size:16px; margin-bottom:4px; }
   .sched { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:6px; text-align:center; }
@@ -711,12 +712,11 @@ P.handbook = function(){
     card("c6","薪水和福利",li("薪資和獎金怎麼算")+li("員工餐")+li("勞健保"))+card("c6","最近更新",li("請假規則改了第 2 點","12/20")+li("制服領取方式","12/05"))+'</div>';
 };
 P.station = function(){
-  return head("工作站訓練", role==="staff"?"小美的進度":scope())+status("later","每一站學到哪、考核過了沒。接現有的技能地圖，不重做。")+
-    '<div class="grid">'+(role==="staff"
-      ? [["飲料區",100,"已獨立"],["櫃台",80,"差 1 項考核"],["煎台",60,"等小老師帶練"],["組合區",20,"剛開始"]].map(function(x){ return card("c3",x[0],'<div class="big">'+x[1]+'%</div>'+bar(x[1])+'<p class="muted small">'+x[2]+'</p>'); }).join("")+card("c6","接下來",li("煎台｜蛋餅","等小老師 阿凱 帶練",'<span class="tag yellow">練習中</span>')+li("認菜單小考","10 題",btn("開始")))+card("c6","我的考核紀錄",li("飲料區 通過","12/10")+li("櫃台 通過","11/28"))
-      : card("c8","大家的進度",'<table><tr><th>夥伴</th><th>飲料</th><th>櫃台</th><th>煎台</th><th>組合</th></tr><tr><td>小美</td><td>✓</td><td>80%</td><td>60%</td><td>20%</td></tr><tr><td>阿凱</td><td>✓</td><td>✓</td><td>待確認</td><td>✓</td></tr><tr><td>小安</td><td>40%</td><td>✓</td><td>—</td><td>—</td></tr></table><p class="muted small">'+(isOffice()?"可以切四家店看。":"店長看得到自己店每個人的進度。")+'</p>')+card("c4","等我確認的考核",li("阿凱｜煎台","小老師已帶完",btn("確認通過"))))+'</div>';
+  return head("工作站訓練", role==="staff"?"小美的進度":scope())+status("later","每一站學到哪、考核過了沒，現在已經有「員工技能地圖」在用。這裡先放一顆按鈕連過去，不重做；之後再併進來。")+
+    '<div class="grid"><div class="card c8"><h3>員工技能地圖</h3><p>'+(role==="staff"?"看自己每一站學到哪、考核過了沒、店長給你的話。":isOffice()?"看四家店每一站有幾個人可以獨立、每個人的進度和考核。":"記每個人每一站學到哪、排考核、寫月會報告。")+'</p><p class="muted small">會開新的分頁。登入方式跟這裡不一樣：選分店、點自己的大頭貼、輸入 4 碼。</p><div class="acts"><button class="btn main" data-toast="試玩版：正式版這裡會開員工技能地圖">打開員工技能地圖</button></div></div>'+
+    card("c4","為什麼先連過去",li("它已經上線，店長每天在用","")+li("資料都在那邊，不用重填","")+li("之後兩邊用同一個登入時，再搬進來",""))+'</div>'+
+    think(["工作站訓練不重做，先連到現有的「員工技能地圖」，之後再併進來。（社長 12/31 決定）","併進來之前兩邊各自運作：登入分開、資料分開，這邊不會動到那邊的資料。","之後併進來時要談的：用同一個登入、通知中心要不要出現「考核快到期」、門市日誌要不要出現「誰通過哪一站」。","各站 SOP 和員工手冊（教材內容）是另一件事，資料在營運知識庫和雲端硬碟，還沒整理。"]);
 };
-
 P.report = function(){
   return head("回報", scope())+status("later","現在掃 QR 填表單的都搬來這裡。填完會自動出現在門市日誌。")+
     '<div class="grid">'+["食材報廢","設備維修","客訴","客人稱讚","遺失物","改善提案"].map(function(s){ return '<button class="card go c4" data-toast="試玩版：填「'+s+'」的短表單"><h3>'+s+'</h3><p class="muted small">點了填一張短表單</p></button>'; }).join("")+
