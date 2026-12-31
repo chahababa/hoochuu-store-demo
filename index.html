@@ -304,7 +304,7 @@ function expand(it){
 function doAct(s){
   var p = s.split(":"), t;
   if(p[0]==="read"){ t=byId(ANN,p[1]); t.read[role]=true; t.readAt[role]=nowT(); if(page==="news") toast("記下你看過了"); else { openKey=""; toast("記下你看過了。這一件從這裡消失"); } }
-  if(p[0]==="line"){ t=byId(ANN,p[1]); toast("複製好了（標題、全文、連結）。"+(t.aud==="mgr"?"這則只給店長，請貼到店長群組":"請貼到店內群組")); return; }
+  if(p[0]==="line"){ t=byId(ANN,p[1]); toast("複製好了（標題、全文、連結）。"+(t.aud==="mgr"?"這則只給店長，請貼到店長群組":"請貼到店內群組")+(t.pic?"。這則有照片，照片要自己另外貼":"")); return; }
   if(p[0]==="recall"){ t=byId(ANN,p[1]); t.recalled=true; openKey=""; toast("撤回了。LINE 裡貼過的要自己收回"); }
   if(p[0]==="news"){
     if(p[1]==="new"){ draft={ types:[], title:"", body:"", stores:isOffice()?[]:["一店"], aud:isOffice()?"":"all", pin:"" }; composing="form"; }
