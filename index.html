@@ -182,7 +182,7 @@ function head(title, sub, right){ return '<div class="head"><h1>'+title+'</h1><s
 function btn(text, main){ return '<button class="btn'+(main?" main":"")+'" data-toast="試玩版：'+text+'">'+text+'</button>'; }
 var isMgr = function(){ return role!=="staff"; }, isOffice = function(){ return role==="office"; };
 function scope(){ return isOffice() ? "四家店" : "一店"; }
-function storePick(){ return isOffice() ? '<div class="seg"><button aria-pressed="true">一店</button><button data-toast="試玩版：切到二店">二店</button><button data-toast="試玩版：切到三店">三店</button><button data-toast="試玩版：切到四店">四店</button></div>' : ''; }
+function storePick(){ return isOffice() ? '<div class="seg"><button aria-pressed="true">一店</button><button data-toast="試玩版：切到二店">二店</button><button data-toast="試玩版：切到中山">中山</button><button data-toast="試玩版：切到敦南">敦南</button></div>' : ''; }
 
 var P = {};
 
@@ -199,7 +199,7 @@ function typeChips(list, cur, name){
 }
 function typePick(name, sel){ return '<div class="field"><b>哪一類（可以選不只一個）</b><div class="picks">'+TYPES.map(function(ty){ return '<label class="pick"><input type="checkbox" name="'+name+'" value="'+ty+'"'+(sel.indexOf(ty)>=0?" checked":"")+'><span>'+ty+'</span></label>'; }).join("")+'</div></div>'; }
 function picked(name){ return [].map.call(document.querySelectorAll('[name="'+name+'"]:checked'),function(x){ return x.value; }); }
-var ALL4 = ["一店","二店","三店","四店"];
+var ALL4 = ["一店","二店","中山","敦南"];
 var ANN = [
   { id:"a2", types:["店鋪項目"], title:"今天 11 點有大單", by:"店長 阿寶", from:"mgr", at:"今天 07:10", aud:"all", stores:["一店"], pin:"今天", body:"今天 11 點有大單 30 份，飲料先做。", read:{staff:true,mgr:true,office:true}, readAt:{staff:"今天 07:25",mgr:"今天 07:10"}, others:["阿凱","小安","阿哲","小雨","阿樂"] },
   { id:"a1", types:["店鋪項目"], title:"元旦營業時間", by:"辦公室 小芸", from:"office", at:"12/30 16:20", aud:"all", stores:ALL4, pin:"", body:"1/1（五）四家店都照常營業，提早到 13:00 打烊。外送平台的時間辦公室會改，店裡不用動。", read:{staff:false,mgr:false,office:true}, readAt:{}, others:["阿凱","小安"] },
@@ -211,10 +211,10 @@ var ASG = [
   { id:"t1", types:["工作流程"], src:"總部交辦", title:"年終盤點表確認", store:"一店", due:"12/30", due2:"1/4", left:"過期 1 天", tone:"red", state:"執行中", note:"", desc:"把 12 月盤點表每一項對過一次，確認沒問題後在這裡回報。" },
   { id:"t2", types:["人事相關"], src:"總部交辦", title:"1 月排班表交出來", store:"一店", due:"1/2", due2:"1/5", left:"剩 2 天", tone:"yellow", state:"待處理", note:"", desc:"1 月班表排好後在多店系統公告，再回來按「做完了」。" },
   { id:"t3", types:["好初行政"], src:"總部交辦", title:"制服尺寸回報", store:"一店", due:"1/8", due2:"1/12", left:"1/8 前", tone:"", state:"待處理", note:"", desc:"問每位夥伴的圍裙和上衣尺寸，整理好傳給辦公室。" },
-  { id:"t7", types:["人事相關"], src:"總部交辦", title:"1 月排班表交出來", store:"三店", due:"1/2", due2:"1/5", left:"剩 2 天", tone:"yellow", state:"有問題", note:"還有兩位沒給班", desc:"1 月班表排好後在多店系統公告，再回來按「做完了」。" },
-  { id:"t4", types:["工作流程"], src:"總部交辦", title:"年終盤點表確認", store:"三店", due:"12/30", due2:"1/4", left:"過期 1 天", tone:"red", state:"待處理", note:"", desc:"把 12 月盤點表每一項對過一次，確認沒問題後在這裡回報。" },
+  { id:"t7", types:["人事相關"], src:"總部交辦", title:"1 月排班表交出來", store:"中山", due:"1/2", due2:"1/5", left:"剩 2 天", tone:"yellow", state:"有問題", note:"還有兩位沒給班", desc:"1 月班表排好後在多店系統公告，再回來按「做完了」。" },
+  { id:"t4", types:["工作流程"], src:"總部交辦", title:"年終盤點表確認", store:"中山", due:"12/30", due2:"1/4", left:"過期 1 天", tone:"red", state:"待處理", note:"", desc:"把 12 月盤點表每一項對過一次，確認沒問題後在這裡回報。" },
   { id:"t5", types:["工作流程"], src:"總部交辦", title:"年終盤點表確認", store:"二店", due:"12/30", due2:"1/4", left:"12/30 前", tone:"", doneAt:"12/29 17:40", state:"完成", note:"", desc:"" },
-  { id:"t6", types:["工作流程"], src:"總部交辦", title:"年終盤點表確認", store:"四店", due:"12/30", due2:"1/4", left:"12/30 前", tone:"", doneAt:"12/30 09:15", state:"完成", note:"", desc:"" }
+  { id:"t6", types:["工作流程"], src:"總部交辦", title:"年終盤點表確認", store:"敦南", due:"12/30", due2:"1/4", left:"12/30 前", tone:"", doneAt:"12/30 09:15", state:"完成", note:"", desc:"" }
 ];
 var closeSent = false, openKey = "", probFor = "";
 function esc(s){ return String(s).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
@@ -399,7 +399,7 @@ P.inbox = function(){
     ? li("認菜單小考","工作站訓練｜1/5 前",'<span class="tag">10 題</span>')+li("1 月劃休開放了","班表｜1/3 前",'<span class="tag yellow">剩 3 天</span>')
     : role==="mgr"
     ? li("冰箱門膠條有黑垢","門市健檢後要改善｜拍照回報",'<span class="tag yellow">剩 3 天</span>')+li("阿凱的煎台考核等你確認","教育訓練",'')
-    : li("三店｜客訴：等太久","回報｜店長已回覆，等你結案",'');
+    : li("中山｜客訴：等太久","回報｜店長已回覆，等你結案",'');
   var todoCard = '<div class="card '+(isMgr()?"c6":"c8")+'"><h3>待處理'+(list.length?'<span class="tag red">'+list.length+'</span>':'')+tag("v1")+'</h3>'+
     (list.length ? '<p class="muted small">點一件，就在這裡看完、按完。</p><div>'+list.map(row).join("")+'</div>' : '<p class="empty">都做完了，現在沒有要你做的事。</p>')+
     '<div class="soon"><p class="muted small">之後才有的，先看個樣子（還不能點）：</p>'+later+'</div></div>';
@@ -697,7 +697,7 @@ P.assign = function(){
     (open.length ? '<div>'+open.map(function(t){ return row(asgItem(t)); }).join("")+'</div>' : '<p class="empty">'+(isOffice()?"這裡沒有還在進行的交辦。":"交辦給你的都做完了。")+'</p>')+
     (closed.length ? '<button class="fold" data-act="asgd">做完的和取消的（'+closed.length+'）<em>'+(asgDone?'▾':'▸')+'</em></button>'+(asgDone?'<div class="done">'+closed.map(function(t){ return row(asgItem(t)); }).join("")+'</div>':'') : '')+'</div>'+
     card("c12","門市健檢後要改善的項目",'<p class="muted small">之後會自動排進上面同一張清單，一樣在這裡回報。先看個樣子（還不能點）：</p>'+li("冰箱門膠條有黑垢","門市健檢｜要拍照回報",'<span class="tag yellow">剩 3 天</span>')+li("備料區分裝要標日期","門市健檢",'<span class="tag yellow">剩 3 天</span>'),"later")+'</div>'+
-    think(["店長看到「交辦給我的」，辦公室看到「我交辦出去的」，是同一份資料的兩面。店員看不到這一格。","排的順序：過期的最上面，再來是快到期的。辦公室這邊「有問題」的排最前面。","這裡和通知中心是同一件事，在哪邊按都一樣，兩邊一起變。","店長按「做完了」就直接算完成，不用辦公室再確認。（社長 12/31 決定）辦公室覺得沒做好，可以從「做完的」裡退回待處理。","做完的和取消的收在下面，要看再點開。通知中心只放沒做完的，這一頁查得到全部。","辦公室交辦：寫什麼事、說明（可以不寫）、選幾家店、選期限；送出前先看一次會交辦給誰。一次選三家店就是三件。","每一件有「從哪來」（總部交辦、門市健檢）和類型（跟公告同一套 14 種）；可以點類型只看那一類。交辦時一定要選類型。（社長 12/31 決定）","辦公室可以切「全部／一店／二店／三店／四店」。期限只有辦公室能改。"]);
+    think(["店長看到「交辦給我的」，辦公室看到「我交辦出去的」，是同一份資料的兩面。店員看不到這一格。","排的順序：過期的最上面，再來是快到期的。辦公室這邊「有問題」的排最前面。","這裡和通知中心是同一件事，在哪邊按都一樣，兩邊一起變。","店長按「做完了」就直接算完成，不用辦公室再確認。（社長 12/31 決定）辦公室覺得沒做好，可以從「做完的」裡退回待處理。","做完的和取消的收在下面，要看再點開。通知中心只放沒做完的，這一頁查得到全部。","辦公室交辦：寫什麼事、說明（可以不寫）、選幾家店、選期限；送出前先看一次會交辦給誰。一次選三家店就是三件。","每一件有「從哪來」（總部交辦、門市健檢）和類型（跟公告同一套 14 種）；可以點類型只看那一類。交辦時一定要選類型。（社長 12/31 決定）","辦公室可以切「全部／一店／二店／中山／敦南」。期限只有辦公室能改。"]);
 };
 
 P.sop = function(){
@@ -732,7 +732,7 @@ P.shift = function(){ var d=["一","二","三","四","五","六","日"], s=["休
 P.inspect = function(){
   function item(grade, text, note){ return li('<span class="tag '+(grade==="A"?"cyan":grade==="B"?"yellow":"red")+'">'+grade+'</span>　'+text, note, grade==="A"?'':'<button class="btn" data-go="assign">已進交辦事項 ›</button>'); }
   return head("門市健檢", isOffice()?"四家店":"一店", isOffice()?btn("開始健檢",true):"")+status("later","現有的巡店系統合進來，改叫門市健檢。這裡只看報告；要改善的項目會自動進「交辦事項」，在那邊回報。")+
-    '<div class="grid">'+card("c4","健檢報告",li("<b>一店｜12/18</b>","區經理 阿森｜25 題",'<span class="tag yellow">2 項改善中</span>')+li("一店｜11/20","25 題",'<span class="tag">都改善了</span>')+(isOffice()?li("三店｜12/16","25 題",'<span class="tag red">1 項過期</span>')+li("二店｜12/15","25 題",'<span class="tag">都改善了</span>'):li("一店｜10/22","25 題",'<span class="tag">都改善了</span>')))+
+    '<div class="grid">'+card("c4","健檢報告",li("<b>一店｜12/18</b>","區經理 阿森｜25 題",'<span class="tag yellow">2 項改善中</span>')+li("一店｜11/20","25 題",'<span class="tag">都改善了</span>')+(isOffice()?li("中山｜12/16","25 題",'<span class="tag red">1 項過期</span>')+li("二店｜12/15","25 題",'<span class="tag">都改善了</span>'):li("一店｜10/22","25 題",'<span class="tag">都改善了</span>')))+
     '<div class="card c8"><h3>一店｜12/18 健檢報告</h3><p class="muted small">區經理 阿森｜做得好 22 項、可以更好 2 項、要馬上處理 1 項</p>'+
     '<h3 style="margin-top:6px">做得好的</h3>'+item("A","櫃台檯面和外帶區整齊","連續 3 次都是 A")+item("A","飲料區茶桶清洗倒扣","")+'<p class="muted small">還有 20 項，點開看全部。</p>'+
     '<h3 style="margin-top:6px">可以更好的</h3>'+item("B","備料區分裝要標日期","對應做法：備料區收尾｜1/3 前")+item("B","煎台周邊牆面有油漬","已改善，區經理確認了")+
@@ -743,7 +743,7 @@ P.inspect = function(){
 P.social = function(){
   return head("夥伴圈","四家店一起", btn("發一則",true))+status("later","雙週報、具名發文、留言和投票、感謝卡、新人介紹。不做私訊。遊戲化（自己的角色、累積）最後才做，也會放在這一帶。")+
     '<div class="grid">'+card("c8","大家在說",li('<b>小安</b>　感謝卡 → 阿凱',"謝謝你昨天幫我頂班，還教我翻蛋餅。",'<span class="tag">👏 6</span>')+li('<b>二店 橘子</b>',"我們店的冬季新品海報貼好了，大家看看。",'<span class="tag">💬 3</span>')+li('<b>辦公室 小芸</b>　投票',"尾牙想吃火鍋還是燒肉？",'<span class="tag purple">投票中</span>'))+
-    card("c4","雙週報",li("第 51 期","12/29 出刊")+li("第 50 期","12/15")+li("新夥伴：草莓","三店｜12/28 報到"))+'</div>';
+    card("c4","雙週報",li("第 51 期","12/29 出刊")+li("第 50 期","12/15")+li("新夥伴：草莓","中山｜12/28 報到"))+'</div>';
 };
 
 P.me = function(){
@@ -756,13 +756,13 @@ P.stores = function(){
   return head("四店總覽","12/31（四）")+status("v1","辦公室一個畫面看四家店。")+
     '<div class="grid">'+card("c12","四家店今天",'<table><tr><th>店</th><th>公告看過 '+tag("v1")+'</th><th>店內待辦 '+tag("v1")+'</th><th>交辦事項 '+tag("v1")+'</th><th>日誌 '+tag("later")+'</th><th>訓練 '+tag("later")+'</th><th>健檢改善 '+tag("later")+'</th></tr>'+
     '<tr><td><b>一店</b></td><td>6／8 人</td><td>9／15</td><td>剩 3 件</td><td>回報 3 件</td><td>新人 1 位</td><td>2 件</td></tr><tr><td><b>二店</b></td><td>9／9 人</td><td>12／14</td><td>剩 1 件</td><td>平順</td><td>—</td><td>0 件</td></tr>'+
-    '<tr><td><b>三店</b></td><td>5／10 人</td><td>7／16</td><td>剩 4 件</td><td>客訴 1 件</td><td>新人 2 位</td><td>3 件</td></tr><tr><td><b>四店</b></td><td>7／7 人</td><td>14／14</td><td>都做完了</td><td>報廢 2 筆</td><td>—</td><td>1 件</td></tr></table><p class="muted small">點一家店，就進到那家店的門市日誌。試用期間只有一店有數字，其他店會寫「還沒開始用」。</p>')+'</div>';
+    '<tr><td><b>中山</b></td><td>5／10 人</td><td>7／16</td><td>剩 4 件</td><td>客訴 1 件</td><td>新人 2 位</td><td>3 件</td></tr><tr><td><b>敦南</b></td><td>7／7 人</td><td>14／14</td><td>都做完了</td><td>報廢 2 筆</td><td>—</td><td>1 件</td></tr></table><p class="muted small">點一家店，就進到那家店的門市日誌。試用期間只有一店有數字，其他店會寫「還沒開始用」。</p>')+'</div>';
 };
 
 P.admin = function(){
   return head("人員和紀錄")+status("v1","人員名單從多店系統每天帶過來。店員留下的紀錄可以像表格一樣看、改、匯出 Excel，改過會留下誰改的。")+
     '<div class="grid">'+card("c8","打勾紀錄｜一店 12/31",'<table><tr><th>時間</th><th>事項</th><th>誰</th><th>狀態</th></tr><tr><td>13:40</td><td>外場收尾</td><td>小安</td><td>完成</td></tr><tr><td>14:05</td><td>櫃台收尾</td><td>小美</td><td>完成</td></tr><tr><td>14:12</td><td>關瓦斯</td><td>阿凱</td><td>取消打勾（原本 小美）</td></tr></table><p>'+btn("匯出 Excel")+'</p>')+
-    card("c4","人員",li("一店","8 人在職")+li("二店","9 人在職")+li("三店","10 人在職")+li("四店","7 人在職")+'<p class="muted small">誰能登入、誰是店長、誰是辦公室，只有老闆能改。辦公室同事只能看。（社長 12/31 決定）</p>')+
+    card("c4","人員",li("一店","8 人在職")+li("二店","9 人在職")+li("中山","10 人在職")+li("敦南","7 人在職")+'<p class="muted small">誰能登入、誰是店長、誰是辦公室，只有老闆能改。辦公室同事只能看。（社長 12/31 決定）</p>')+
     card("c6","內容上架 "+tag("later"),'<p class="muted small">SOP、手冊、訓練項目在 Notion 寫，這裡檢查後發布。</p>'+li("煎台站｜蛋餅 SOP（改第 3 步）","等發布",btn("發布")))+
     card("c6","用自己的 AI 連進來 "+tag("later"),'<p class="muted small">店長和辦公室用自己的身分連，AI 只看得到本人能看的。先只能查。</p>')+'</div>';
 };
