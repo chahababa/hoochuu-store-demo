@@ -346,7 +346,7 @@ function doAct(s){
     if(p[1]==="skip"){ t.skip=whoAmI(); toast(t.name+"　今天不用做"); }
     if(p[1]==="unskip"){ t.skip=""; openKey=""; toast("放回還沒做的"); }
     if(p[1]==="zone"){ taskZone=p[2]||""; openKey=""; }
-    if(p[1]==="store"){ taskStore=p[2]; openKey=""; }
+    if(p[1]==="store"){ taskStore=p[2]; taskZone=""; openKey=""; }
     if(p[1]==="tab"){ checkTab=p[2]; taskZone=""; openKey=""; }
   }
   if(p[0]==="nf"){ byId(NF,p[2]).read=true; }
@@ -635,6 +635,49 @@ var TASKS = [
   { id:"m16", list:"monthly", zone:"外場", name:"飲料蒸氣機清潔" },
   { id:"m17", list:"monthly", zone:"外場", name:"糖桶清洗" },
   { id:"m18", list:"monthly", zone:"外場", name:"「多的」垃圾桶清洗" },
+  // 二店、中山、敦南的值日生表（紙本一頁）｜社長 1/1：先畫進來看。這三家還沒開始用，只能看
+  { id:"b1", list:"duty", store:"二店", zone:"內場", name:"內場收尾", items:"垃圾桶套袋加蓋、檢查熱水機電源、煎台上烘焙紙更換、煎台物料補齊擦拭封保鮮膜冰冰箱、擦拭煎台牆面抽油煙機快速爐桌架、擦拭組合冰箱和檯面（含壓餅機下方、門面門框）、組合電燈關閉、擦拭四門冰箱和煎台小白冷凍、冰麵包吐司並寫日期、履帶式麵包機關閉、擦拭熱水器、檢查有沒有空白紙捲" },
+  { id:"b2", list:"duty", store:"二店", zone:"外場", name:"外場收尾", items:"關封膜機和咖啡機、奶泡機清洗並關閉、關洗碗機並清洗乾淨、抹布洗淨曬乾、清洗茶桶和茶葉蛋器具、擦拭飲料冰箱、碗盤杯子內場器具歸位、水槽垃圾倒掉、擦拭櫃台檯面、擦拭平板、擦拭桌椅並調整桌腳、補齊酒精和面紙、擦大門玻璃、海報是否浮貼、整理雜誌漫畫" },
+  { id:"b3", list:"duty", store:"二店", zone:"其他", name:"其他收尾", items:"掃戶外、廁所清潔、當日植物澆水、倒飲料冰箱臭水、關循環扇和雜誌區檯燈、櫃檯內地板掃拖、餐具蓋保鮮膜、露營桌擦拭" },
+  { id:"b4", list:"duty", store:"二店", zone:"內場", name:"鎖後門和國豐櫃門，並塞鐵網", solo:true },
+  { id:"b5", list:"duty", store:"二店", zone:"內場", name:"關瓦斯、油鍋、抽油煙機、電風扇", solo:true },
+  { id:"b6", list:"duty", store:"二店", zone:"內場", name:"烤箱插頭拔了", solo:true },
+  { id:"b7", list:"duty", store:"二店", zone:"內場", name:"壓餅機拔插頭、溫度歸零", solo:true },
+  { id:"b8", list:"duty", store:"二店", zone:"內場", name:"內場冰箱冷藏 5 到 8 度", solo:true },
+  { id:"b9", list:"duty", store:"二店", zone:"外場", name:"飲料冰箱冷藏 5 到 8 度", solo:true },
+  { id:"b10", list:"duty", store:"二店", zone:"外場", name:"關冷氣", solo:true },
+  { id:"b11", list:"duty", store:"二店", kind:"confirm", name:"內外場週清都完成了" },
+  { id:"b12", list:"duty", store:"二店", kind:"confirm", name:"今天有人遲到的話有登記" },
+  { id:"b13", list:"duty", store:"二店", kind:"confirm", name:"今天的客訴有登記" },
+  { id:"b14", list:"duty", store:"二店", kind:"confirm", name:"杯盤和食材耗損有登記" },
+  { id:"z1", list:"duty", store:"中山", zone:"內場", name:"內場收尾", items:"打開後場戶外區燈、檢查製冰機和熱水機電源、煎台物料封保鮮膜冰起來、煎台冰箱物料補齊並擦拭、檢查煎台下方磚頭有沒有對齊、擦拭煎台牆面抽油煙機快速爐桌架、擦拭組合冰箱和檯面（含煎烤機下方）、擦拭垃圾桶上方牆壁、擦拭單門冰箱四門冰箱中門門把、冰麵包吐司並寫日期、履帶式麵包機關閉、檢查有沒有空白紙捲" },
+  { id:"z2", list:"duty", store:"中山", zone:"外場", name:"外場收尾", items:"關封膜機和咖啡機、奶泡機清洗並關閉、關洗碗機並把儲水把拔起、抹布洗淨曬乾、清洗冰桶茶桶茶葉蛋器具、擦拭飲料冰箱、碗盤杯子內場器具歸位、水槽垃圾倒掉、擦拭櫃台檯面並更改日期、擦拭平板、擦拭桌椅並調整桌腳、補齊酒精和面紙、擦玻璃、海報是否浮貼、整理雜誌漫畫" },
+  { id:"z3", list:"duty", store:"中山", zone:"其他", name:"其他收尾", items:"掃戶外（注意木櫃）、廁所清潔、掃具間物品放整齊、所有垃圾拿到店門口、檢查小黑是否充電" },
+  { id:"z4", list:"duty", store:"中山", zone:"內場", name:"關電風扇和窗戶、鎖後門", solo:true },
+  { id:"z5", list:"duty", store:"中山", zone:"內場", name:"關瓦斯、油鍋、抽油煙機", solo:true },
+  { id:"z6", list:"duty", store:"中山", zone:"內場", name:"煎烤機和小電鍋插頭拔了", solo:true },
+  { id:"z7", list:"duty", store:"中山", zone:"內場", name:"內場冰箱冷藏 5 到 8 度", solo:true },
+  { id:"z8", list:"duty", store:"中山", zone:"內場", name:"內場關冷氣、鎖中門", solo:true },
+  { id:"z9", list:"duty", store:"中山", zone:"外場", name:"飲料冰箱冷藏 5 到 8 度", solo:true },
+  { id:"z10", list:"duty", store:"中山", zone:"外場", name:"外場關冷氣", solo:true },
+  { id:"z11", list:"duty", store:"中山", kind:"confirm", name:"當日週清完成了" },
+  { id:"z12", list:"duty", store:"中山", kind:"confirm", name:"今天有人遲到的話有登記" },
+  { id:"z13", list:"duty", store:"中山", kind:"confirm", name:"今天的客訴有登記" },
+  { id:"z14", list:"duty", store:"中山", kind:"confirm", name:"杯盤和食材耗損有登記" },
+  { id:"d1", list:"duty", store:"敦南", zone:"內場", name:"內場收尾", items:"擦拭煎台牆面抽油煙機油鍋、擦拭中島和快速爐、煎台小冰箱物料補齊並擦拭、煎台物料封保鮮膜冰起來、高麗菜絲泡水、擦拭組合冰箱和檯面（含煎烤機下方）、擦拭組合垃圾桶上方牆面、關閉履帶式麵包機、冰麵包吐司並寫日期、擦拭六門和臥式冰箱外部及備料檯面、洗手槽區清理並泡內場抹布、檢查有沒有空白紙捲（內場、快一點）" },
+  { id:"d2", list:"duty", store:"敦南", zone:"外場", name:"外場收尾", items:"飲料備料撿貨補齊、關封膜機、清洗咖啡機並關閉、清洗奶泡機並關閉、關洗碗機並把儲水把拔起、清洗冷水壺茶桶奉茶桶、擦拭飲料冰箱、碗盤杯子內場器具歸位、飲料水槽清理乾淨、外場和飲料抹布洗乾淨曬乾、擦拭櫃台檯面並更改日期、擦拭平板、擦拭桌椅並調整桌腳、補齊酒精和面紙、酒精擦拭門把" },
+  { id:"d3", list:"duty", store:"敦南", zone:"其他", name:"其他收尾", items:"擦玻璃、海報是否浮貼、整理雜誌漫畫、掃戶外、澆花（土乾了就澆）、廁所清潔、掃具間物品放整齊、所有垃圾拿到店門口、檢查製冰機和熱水機電源、掃拖機器人回家了並清理、內場水溝和垃圾桶噴果蠅噴霧" },
+  { id:"d4", list:"duty", store:"敦南", zone:"內場", name:"關電扇、鎖後門", solo:true },
+  { id:"d5", list:"duty", store:"敦南", zone:"內場", name:"關瓦斯和抽油煙機", solo:true },
+  { id:"d6", list:"duty", store:"敦南", zone:"內場", name:"煎台小冰箱插頭插好", solo:true },
+  { id:"d7", list:"duty", store:"敦南", zone:"內場", name:"煎烤機和小電鍋插頭拔了", solo:true },
+  { id:"d8", list:"duty", store:"敦南", zone:"內場", name:"內場冰箱冷藏 4 到 8 度", solo:true },
+  { id:"d9", list:"duty", store:"敦南", zone:"外場", name:"飲料冰箱冷藏 4 到 8 度", solo:true },
+  { id:"d10", list:"duty", store:"敦南", zone:"外場", name:"關冷氣", solo:true },
+  { id:"d11", list:"duty", store:"敦南", kind:"confirm", name:"今天週清完成了" },
+  { id:"d12", list:"duty", store:"敦南", kind:"confirm", name:"快一點今天關掉的品項打開了" },
+  { id:"d13", list:"duty", store:"敦南", kind:"confirm", name:"快一點平台營業時間恢復正常了" },
+  { id:"d14", list:"duty", store:"敦南", kind:"confirm", name:"今天遲到、客訴、杯盤和食材耗損都有登記" },
   // 餐點檢查｜紙本工作日誌上的那一格，早上、下午各一次
   { id:"f1", list:"food", kind:"confirm", when:"早上", name:"醬料試吃沒問題、肉類沒異味、蔬果沒出水變色", done:{who:"阿寶",at:"06:40"} },
   { id:"f2", list:"food", kind:"confirm", when:"早上", name:"飲料試喝沒問題", done:{who:"小美",at:"06:45"} },
@@ -655,8 +698,18 @@ P.checks = function(){
   var storeSeg = isOffice() ? '<div class="seg">'+ALL4.map(function(st){ return '<button data-act="tk:store:'+st+'" aria-pressed="'+(taskStore===st)+'">'+st+'</button>'; }).join("")+'</div>' : '';
   var tabSeg = '<div class="c12"><div class="seg slide">'+CHECK_TABS.map(function(x){ return '<button data-act="tk:tab:'+x[0]+'" aria-pressed="'+(checkTab===x[0])+'">'+(device==="phone"?({out:"值日外場",in:"值日內場",food:"餐點"})[x[0]]||x[1]:x[1])+'</button>'; }).join("")+'</div></div>';
   var top = head("檢查表", (isOffice()?taskStore:"一店")+"｜12/31（四）", storeSeg)+
-    status("v1","先做一店的五張：值日生外場、值日生內場、週清、餐點檢查、月清。項目照一店現在的紙本。值日生一區做完按一次，重要的幾件單獨勾。"+(isOffice()?"辦公室只能看，不能打勾。":"手機上直接按就記你的名字；店裡的平板要先點名字（平板之後再談）。"));
-  if(isOffice() && taskStore!=="一店") return top+'<div class="grid"><div class="card c12"><p class="empty">'+taskStore+'還沒開始用檢查表。</p></div></div>';
+    status("v1","先做一店的五張：值日生外場、值日生內場、週清、餐點檢查、月清。項目照一店現在的紙本。值日生一區做完按一次，重要的幾件單獨勾。"+(isOffice()?"辦公室只能看，不能打勾。點上面的店名，可以先看二店、中山、敦南的值日生表。":"手機上直接按就記你的名字；店裡的平板要先點名字（平板之後再談）。"));
+  if(isOffice() && taskStore!=="一店"){
+    var dz = ["內場","外場","其他"], dAll = TASKS.filter(function(t){ return t.store===taskStore; }), dL = dAll.filter(function(t){ return !taskZone || t.zone===taskZone; });
+    var dSec = function(key, title){ var l = dL.filter(function(t){ return taskSec(t)===key; }); return l.length ? '<p class="sec">'+title+'</p>'+l.map(taskRow).join("") : ''; };
+    var dChips = '<div class="chips">'+["全部"].concat(dz).map(function(z){ var on = z==="全部" ? !taskZone : taskZone===z; return '<button class="chip'+(on?" on":"")+'" data-act="tk:zone:'+(z==="全部"?"":z)+'" aria-pressed="'+on+'">'+z+'</button>'; }).join("")+'</div>';
+    var paper = ({ "二店":"約 44 項", "中山":"約 42 項", "敦南":"約 46 項" })[taskStore];
+    return top+'<div class="grid">'+
+      '<div class="card c12"><h3>'+taskStore+'的值日生表｜先看項目排得對不對</h3><p class="muted small">'+taskStore+'還沒開始用，所以這裡只能看、不能打勾。紙本是一頁'+paper+'，照一店的做法排成 '+dAll.length+' 個勾：一區做完按一次，門、瓦斯、插頭、冰箱溫度、冷氣單獨勾。（社長 1/1：先畫進來看）</p></div>'+
+      '<div class="card c8"><h3>值日生<span class="tag">'+dAll.length+' 個勾</span></h3>'+dChips+dSec("daily","一區做完按一次")+dSec("solo","一定要單獨勾")+dSec("confirm","值日生確認｜一件一個勾")+'</div>'+
+      card("c4","這家店還沒有的",'<p class="muted small">週清表：雲端硬碟找不到'+taskStore+'的檔案，要問店長。</p><p class="muted small">餐點檢查、月清：只有一店有紙本，'+taskStore+'要不要做還沒談。</p>',"later")+'</div>'+
+      think(["二店、中山、敦南的值日生表先畫進來看。（社長 1/1 決定）這三家還沒開始用，所以只能看；要看請切到「辦公室」，再點上面的店名。","項目照各店現在的紙本，沒有自己編。敦南的檔案是 2022 年的，可能跟現在牆上那張不一樣，要請店長看過。","三家的紙本都是一頁、分內場、外場、其他三區，所以各做成一張，不像一店分成外場、內場兩張。","一定要單獨勾的是我照一店的原則挑的：門有沒有鎖、瓦斯、插頭、冰箱溫度、冷氣。要加要減請跟我說。","紙本最下面簽名那幾句（遲到、客訴、耗損有沒有登記、週清做完沒）放成「值日生確認」。","冰箱溫度各店紙本寫法不一樣（二店、中山 5 到 8 度，敦南 4 到 8 度），先照各店紙本寫，沒有統一。","這三家的週清表在雲端硬碟找不到檔案，要問店長，所以還沒畫。"]);
+  }
   var live = TASKS.filter(function(t){ return !t.skip && t.list===checkTab; }), nDone = live.filter(function(t){ return t.done; }).length;
   var inZone = function(t){ return t.list===checkTab && (!taskZone || t.zone===taskZone); };
   var todoL = TASKS.filter(function(t){ return !t.done && !t.skip && inZone(t); });
@@ -674,7 +727,7 @@ P.checks = function(){
       (todoL.length ? (checkTab==="food" ? whenSec("早上")+whenSec("下午") : checkTab==="weekly" ? '<p class="sec">今天（週四）要清的｜一件一個勾。沒做完的留到週五補</p>'+todoL.map(taskRow).join("") : checkTab==="monthly" ? '<p class="sec">店會那天要清的｜一件一個勾。沒做完的留著，做完才消失</p><p class="muted small">試玩版假裝今天是 12 月的店會。</p>'+todoL.map(taskRow).join("") : sec("daily","一區做完按一次")+sec("solo","一定要單獨勾")+sec("today","今天（週四）才有")+sec("confirm","值日生確認｜一件一個勾")+(checkTab==="in"&&!taskZone?'<p class="muted small">今天沒有的：冰太空漢堡到「多的」（二、五、日）、換油（一、五）。</p>':'')) : '<p class="empty">'+(taskZone?taskZone+"的都做完了。":"今天的都做完了。")+'</p>')+'</div>'+
     '<div class="card c4 done"><h3>做完的</h3>'+(doneRows ? '<div>'+doneRows+'</div>'+(isOffice()?'':'<p class="muted small">點一件可以取消打勾或換人。</p>') : '<p class="muted small">還沒有。</p>')+'</div>'+
     '<div class="card c12"><h3>衛生自主檢查 22 項</h3><p class="muted small">這一張不搬進來，照現在的做法填（店長或組長掃 QR 填的那一頁）。這裡只放一顆按鈕連過去，填的紀錄還是存在原本的地方。</p><div class="acts"><button class="btn" data-toast="試玩版：會開現在掃 QR 填的那一頁（新分頁）">開衛生自主檢查 ↗</button></div></div>'+
-    card("c12","之後會加進來的",'<p class="muted small">其他查到的表，還沒決定做不做：</p><div class="chips"><span class="chip">開店檢查（還沒有表）</span><span class="chip">二店、中山、敦南的值日生表</span></div><p class="muted small">設定畫面：改本店清單（店長）、改四店共用清單（辦公室），之後另外對。</p>',"later")+'</div>'+
+    card("c12","之後會加進來的",'<p class="muted small">其他查到的表，還沒決定做不做：</p><div class="chips"><span class="chip">開店檢查（還沒有表）</span><span class="chip">二店、中山、敦南的週清表（找不到檔案，要問店長）</span></div><p class="muted small">設定畫面：改本店清單（店長）、改四店共用清單（辦公室），之後另外對。</p>',"later")+'</div>'+
     think(["檢查表是另一個模組，跟店內待辦分開。（社長 12/31 決定）","第一版先做一店的五張：值日生外場、值日生內場、週清、餐點檢查、月清。（社長 12/31 決定）項目照一店現在的紙本，沒有自己編。","紙本外場那張 37 項、內場那張 34 項。照「一區做完按一次」，外場變成 12 個勾、內場 14 個勾；每一區的細項列在下面給人看。","一定要單獨勾的是我挑的：保險箱 2 萬、冷氣電扇、「多的」有關、小門有關、關瓦斯、冷凍冰箱插頭、冰箱溫度。要加要減請跟我說。","「值日生確認」是紙本最上面那幾格：客訴有沒有記、耗損有沒有記、週清做完沒。一件一個勾。","固定星期幾才有的，那天才出現：冰太空漢堡（二五日）、換油（一五）。","叫漢堡紙本寫二、四、六，但現在是每天叫，所以改成每天都出現、單獨勾。（社長 12/31 決定）","週清照紙本：每天的項目不一樣，一件一個勾；沒做完的留到週五補。","紙本是一張一個值日生簽名。這裡改成誰做誰按，每個勾都記名字和時間。","餐點檢查是紙本工作日誌上的那一格，早上、下午各兩個勾（餐點、飲料）。社長 12/31 說檢查不要放在門市日誌，搬來這裡。","月清照紙本：每月店會那天做，內場 6 項、外場 12 項，一件一個勾。（社長 12/31 決定放進第一版）","月清：店會是哪一天由店長設定，那天這一張才有東西；沒做完的留著，直到做完或店長標不用做。（社長 1/1 確認）","衛生自主檢查 22 項不搬進來，維持掃 QR 填，這裡放一顆按鈕連過去。等四家店都用這個系統了再談併進來。（社長 12/31 決定）","店員的手機也可以打勾。（社長 12/31 決定）店長可以標「今天不用做」。辦公室只能看。"]);
 };
 
