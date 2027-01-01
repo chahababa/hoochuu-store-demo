@@ -998,8 +998,8 @@ P.perks = function(){
 };
 P.events = function(){
   var inn='<span class="tag cyan">店內的事</span>', out='<span class="tag pink">對客人的活動</span>';
-  return head("近期活動", scope())+status("later","接下來有什麼事，照日期排，過了就自己消失。店內的事（尾牙、店會、盤點、新品上市）和對客人的活動（優惠、節慶限定）放同一張清單，用標籤分。（社長 1/1 決定兩種都放）")+
-    '<div class="grid">'+card("c12","接下來的",'<div class="chips"><span class="chip on">全部</span><span class="chip">店內的事</span><span class="chip">對客人的活動</span></div>'+li("<b>1/5（二）起　三項餐點調價</b>","四家店｜1/4 打烊後換價目貼紙",inn)+li("1/8（五）–1/10（日）　開工早餐第二杯半價","四家店｜櫃台結帳時按「開工優惠」",out)+li("1/12 或 1/14　店長聚","只有店長",inn)+li("1/24（日）　尾牙","四家店｜1/10 前報名",inn)+li("2 月　春季新品上市","日期還沒定",out))+'</div>';
+  return head("近期活動", scope(), isMgr()?btn("加一個活動",true):"")+status("later","辦公室和店長可以加：辦公室加的可以選哪幾家店，店長加的只有自己店看得到。（社長 1/1 決定）接下來有什麼事，照日期排，過了就自己消失。店內的事（尾牙、店會、盤點、新品上市）和對客人的活動（優惠、節慶限定）放同一張清單，用標籤分。（社長 1/1 決定兩種都放）")+
+    '<div class="grid">'+card("c12","接下來的",'<div class="chips"><span class="chip on">全部</span><span class="chip">店內的事</span><span class="chip">對客人的活動</span></div>'+li("<b>1/5（二）起　三項餐點調價</b>","四家店｜1/4 打烊後換價目貼紙",inn)+li("1/8（五）–1/10（日）　開工早餐第二杯半價","四家店｜櫃台結帳時按「開工優惠」",out)+(isMgr()?li("1/12 或 1/14　店長聚","只有店長",inn):"")+li("1/18（一）　一店店會","一店｜店長 阿寶 加的｜打烊後，順便做月清",inn)+li("1/24（日）　尾牙","四家店｜1/10 前報名",inn)+li("2 月　春季新品上市","日期還沒定",out))+'</div>';
 };
 P.rules = function(){
   return head("守則","四家店一樣")+status("later","上班要守的規矩，短短幾條，上班中隨時查得到。跟「好初手冊」怎麼分是 Claude 先猜的：守則是短的規矩，手冊是完整的說明。等社長說。")+
