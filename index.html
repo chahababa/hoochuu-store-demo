@@ -51,10 +51,7 @@
   .card.later { border:2px dashed var(--faint); }
   .card.go { cursor:pointer; text-align:left; width:100%; }
   .card h3 { font-size:22px; line-height:1.3; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
-  .card h3::before { content:""; flex:0 0 auto; width:12px; height:12px; border-radius:3px; background:var(--blk, var(--lime)); border:2px solid var(--ink); }
-  /* 每一塊一個顏色（社長 1/1：先配一版看）。橘＝最重要、現在要看；藍＝別人交代的；綠＝貨；灰＝紀錄 */
-  .kb { box-shadow:inset 8px 0 0 var(--blk); padding-left:24px; } .phone .kb { padding-left:20px; }
-  .k-org { --blk:var(--lime); } .k-blue { --blk:#5CC8FF; } .k-green { --blk:#8BD450; } .k-gray { --blk:#CFCBC4; }
+  .card h3::before { content:""; flex:0 0 auto; width:12px; height:12px; border-radius:3px; background:var(--lime); border:2px solid var(--ink); }
   .card .big { font-size:34px; font-weight:700; line-height:1.1; font-variant-numeric:tabular-nums; }
   .tag { display:inline-block; padding:1px 10px; border-radius:999px; font-size:13px; font-weight:700; border:2px solid var(--ink); background:var(--white); white-space:nowrap; }
   .tag.v1 { background:var(--lime); } .tag.later { border:1px dashed var(--faint); color:var(--faint); font-weight:400; }
@@ -555,7 +552,7 @@ function logForm(){
 }
 function logArrive(){
   var ro = isOffice(), td = ARRIVE.filter(isToday), lt = ARRIVE.filter(function(a){ return !isToday(a); }), nA = td.filter(function(a){ return !a.got; }).length;
-  return '<div class="card c12 logc kb k-green"><h3>今天會到的貨'+(td.length ? (nA?'<span class="tag yellow">還有 '+nA+' 樣沒到</span>':'<span class="tag cyan">都到了</span>') : '')+'</h3>'+
+  return '<div class="card c12 logc"><h3>今天會到的貨'+(td.length ? (nA?'<span class="tag yellow">還有 '+nA+' 樣沒到</span>':'<span class="tag cyan">都到了</span>') : '')+'</h3>'+
     (td.map(function(a){ return '<div class="task"><span class="t'+(a.got?" gone":"")+'">'+(a.vendor?a.vendor+'｜':'')+a.item+'<small>'+a.by+(a.got?'｜'+a.got.who+' '+a.got.at+' 收到':'')+'</small></span>'+(ro||a.got?'':'<span class="tacts">'+act("到了","lg:got:"+a.id,true)+'</span>')+'</div>'; }).join("")||'<p class="muted small">今天沒有。</p>')+
     (lt.length ? '<p class="muted small" style="margin-top:10px">之後會到：'+lt.map(function(a){ return a.day.replace("明天 ","")+" "+(a.vendor?a.vendor+" ":"")+a.item; }).join("、")+'</p>' : '')+
     (ro?'':'<p class="muted small">有貨要到，按右上角「寫一筆」、勾「這是到貨」，就會排到這裡。</p>')+'</div>';
@@ -566,10 +563,10 @@ P.log = function(){
   if(logView==="day"){
     var keys = LOGD.notes.map(function(n,i){ return n.key && isToday(n) ? '<div class="task"><span class="t"><b>'+n.text+'</b><small>'+n.who+(n.at?'　今天 '+n.at:n.part?'　今天'+n.part:'')+'</small></span>'+(role==="mgr"?'<span class="tacts">'+act("拿下來","lg:unkey:"+i)+'</span>':'')+'</div>' : ''; }).join("");
     body='<div class="grid">'+logForm()+
-      '<div class="card c12 logc kb k-org"><h3>今天重要的事</h3>'+(keys||'<p class="muted small">今天沒有特別要注意的。</p>')+(role==="mgr"?'<p class="muted small">店長按右上角「寫一筆」，勾「當那一天重要的事」，就會放到這裡。</p>':'')+'</div>'+
-      '<div class="card c12 logc kb k-blue"><h3>交接<span class="tag cyan">3 則</span></h3><p class="muted small">昨天大家寫的，和之前寫給今天的，會自己帶到這裡。</p>'+li("元旦前一天客人會比較多，吐司多備一條","阿寶　12/29 寫給今天的")+li("煉乳剩一罐，今天要叫","小雨　昨天 14:05")+li("冷飲機右邊出水變慢，先用左邊","阿哲　昨天 13:50",'<i class="ty">店鋪項目</i>')+'</div>'+
+      '<div class="card c12 logc" style="background:var(--lime-soft)"><h3>今天重要的事</h3>'+(keys||'<p class="muted small">今天沒有特別要注意的。</p>')+(role==="mgr"?'<p class="muted small">店長按右上角「寫一筆」，勾「當那一天重要的事」，就會放到這裡。</p>':'')+'</div>'+
+      '<div class="card c12 logc"><h3>交接<span class="tag cyan">3 則</span></h3><p class="muted small">昨天大家寫的，和之前寫給今天的，會自己帶到這裡。</p>'+li("元旦前一天客人會比較多，吐司多備一條","阿寶　12/29 寫給今天的")+li("煉乳剩一罐，今天要叫","小雨　昨天 14:05")+li("冷飲機右邊出水變慢，先用左邊","阿哲　昨天 13:50",'<i class="ty">店鋪項目</i>')+'</div>'+
       logArrive()+
-      '<div class="card c12 logc kb k-gray"><h3>12/31（四）今天的事</h3><p class="muted small">大家寫的留言和今天發的公告。今天寫的，明天會自己帶到「交接」。</p>'+logDay()+'</div>'+
+      '<div class="card c12 logc"><h3>12/31（四）今天的事</h3><p class="muted small">大家寫的留言和今天發的公告。今天寫的，明天會自己帶到「交接」。</p>'+logDay()+'</div>'+
       '<div class="c12 muted small" style="margin-top:6px">下面這幾塊第一版先不做，先畫個大概：</div>'+
       later1(logPosts())+later1(logGoodsBrief())+
       card("c12","回報自己排進來",'<p class="muted small">客訴、設備維修、食材報廢這類回報，等「回報」做好之後會自己排進上面的時間線。這段期間有事先用「寫一筆」寫。</p>',"later")+'</div>';
@@ -580,7 +577,7 @@ P.log = function(){
       card("c6","這週的好事",li("大單 30 份準時出餐","12/31")+li("客人稱讚：小安 很親切","12/29")+li("草莓 飲料站考核通過","12/28"))+'</div>';
   }
   return head("門市日誌", isOffice()?"":"一店｜12/31（四）", storePick()+seg+(isOffice()||logView!=="day"||logEdit==="note"?'':act("寫一筆","lg:nadd",true)))+status(logView==="day"?"v1":"later",(logView==="day"?(role==="staff"?"店員打開系統第一個看到這一頁。":"")+"上班前先看：今天重要的事、交接、今天會到的貨，再來是今天的事。檢查表和待辦收在最下面，點了才打開。虛線框的先不做。":"「這一週」先畫個大概。")+(isOffice()?"辦公室只能看。":"誰寫的都會記名字和時間。"))+body+
-    think(["門市日誌是店員和店長上班前大家要看的地方：有沒有交接、今天重要的事是什麼。（社長 1/1 說的）","最上面新加「今天重要的事」。原本放在公告的「今天 11 點有大單」搬到這裡。（社長 1/1 決定）","公告的「特別叮囑」留著，跟這裡的「今天重要的事」兩邊都有。（社長 1/1 決定）","Claude 先假設：只有店長能把一筆標成「今天重要的事」，也只有店長能拿下來；只放當天，隔天自己不見；店員一樣可以寫一筆，但不能標。","門市日誌不放檢查。（社長 12/31 決定）餐點檢查搬到「檢查表」。","門市日誌算第一版，先做簡單版，原本只有三樣：交接、寫一筆、今天的事；1/1 再加今天重要的事、今天會到的貨。（社長 12/31 決定）","再來是「交接」（原本叫「上一班留給今天的」）：昨天大家寫的全部自己帶過來，不用另外勾；之前寫給今天的也在這裡。（社長 1/1 決定）","「寫一筆」：一句話，給今天的人和下一班看。可以選哪一類，跟公告同一套 14 種，可以不選。記名字和時間。","「今天的事」不再一條一條照幾點排。分成上午、下午、沒寫時間的三段，因為很多事不一定有確切時間。寫一筆時可以選：現在、上午、下午、不寫時間。（社長 1/1 提的，排法是 Claude 想的）","檢查表打的勾、店內待辦做完的，不再一條一條排進來，收成最下面兩列，只寫今天幾個，點了才打開，這樣留言和到貨這類事才不會被蓋過去。（社長 1/1 提的）","店員打開系統先進這一頁。（社長 1/1 決定）","顏色先配一版給社長看（只有這一頁）：每一塊左邊一條色線、標題前的小方塊同色。橘＝最重要、現在要看；藍＝別人交代的；綠＝貨；灰＝紀錄。紅、黃、青綠、紫照舊只用在狀態。","「今天會到的貨」固定一塊，算第一版。（社長 1/1 決定）叫貨模組做好之前，靠大家寫一筆時勾「這是到貨」排進來；收到了按「到了」，記名字和時間。","「寫一筆」的按鈕收到右上角，按了才在最上面打開格子，平常不佔位置。（社長 1/1 決定）","「寫一筆」可以選哪一天：今天、明天，到之後一週。寫給明天的，明天會出現在「交接」；今天先收在最下面「寫給之後幾天的」，點了才打開。（社長 1/1 決定，放哪裡是 Claude 想的）","「寫一筆」可以選哪一類，跟公告同一套 14 種，可以不選。","先不做、用虛線框標「之後」的：今天各站是誰、今天的貨（叫貨做好才有）、「這一週」、回報自己排進來。","回報（客訴、設備維修、食材報廢）做好之前，有事先用「寫一筆」寫。","紙本最上面的總餐數、客單價、營業額不放，日結已經有了。","辦公室只能看，可以切四家店。","先沒放進來的：紙本每個人下班前的「閱畢簽名」、留位和電話訂餐、今日備料、玻璃那一格。"]);
+    think(["門市日誌是店員和店長上班前大家要看的地方：有沒有交接、今天重要的事是什麼。（社長 1/1 說的）","最上面新加「今天重要的事」。原本放在公告的「今天 11 點有大單」搬到這裡。（社長 1/1 決定）","公告的「特別叮囑」留著，跟這裡的「今天重要的事」兩邊都有。（社長 1/1 決定）","Claude 先假設：只有店長能把一筆標成「今天重要的事」，也只有店長能拿下來；只放當天，隔天自己不見；店員一樣可以寫一筆，但不能標。","門市日誌不放檢查。（社長 12/31 決定）餐點檢查搬到「檢查表」。","門市日誌算第一版，先做簡單版，原本只有三樣：交接、寫一筆、今天的事；1/1 再加今天重要的事、今天會到的貨。（社長 12/31 決定）","再來是「交接」（原本叫「上一班留給今天的」）：昨天大家寫的全部自己帶過來，不用另外勾；之前寫給今天的也在這裡。（社長 1/1 決定）","「寫一筆」：一句話，給今天的人和下一班看。可以選哪一類，跟公告同一套 14 種，可以不選。記名字和時間。","「今天的事」不再一條一條照幾點排。分成上午、下午、沒寫時間的三段，因為很多事不一定有確切時間。寫一筆時可以選：現在、上午、下午、不寫時間。（社長 1/1 提的，排法是 Claude 想的）","檢查表打的勾、店內待辦做完的，不再一條一條排進來，收成最下面兩列，只寫今天幾個，點了才打開，這樣留言和到貨這類事才不會被蓋過去。（社長 1/1 提的）","店員打開系統先進這一頁。（社長 1/1 決定）","「今天會到的貨」固定一塊，算第一版。（社長 1/1 決定）叫貨模組做好之前，靠大家寫一筆時勾「這是到貨」排進來；收到了按「到了」，記名字和時間。","「寫一筆」的按鈕收到右上角，按了才在最上面打開格子，平常不佔位置。（社長 1/1 決定）","「寫一筆」可以選哪一天：今天、明天，到之後一週。寫給明天的，明天會出現在「交接」；今天先收在最下面「寫給之後幾天的」，點了才打開。（社長 1/1 決定，放哪裡是 Claude 想的）","「寫一筆」可以選哪一類，跟公告同一套 14 種，可以不選。","先不做、用虛線框標「之後」的：今天各站是誰、今天的貨（叫貨做好才有）、「這一週」、回報自己排進來。","回報（客訴、設備維修、食材報廢）做好之前，有事先用「寫一筆」寫。","紙本最上面的總餐數、客單價、營業額不放，日結已經有了。","辦公室只能看，可以切四家店。","先沒放進來的：紙本每個人下班前的「閱畢簽名」、留位和電話訂餐、今日備料、玻璃那一格。"]);
 };
 
 // ===== 檢查表：每天、每週固定要做的（紙本檢查表搬上來）。跟「店內待辦」是兩回事（社長 12/31）=====
