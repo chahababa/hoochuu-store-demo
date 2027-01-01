@@ -208,7 +208,7 @@
 var role = "staff", page = "log", logView = "day", device = "pc";
 var started = false;
 var sheetGrp = ""; // 手機：下面是大項，點了在上面彈出小項（社長 1/1 選的排法）
-var GRP = { "公佈欄":["📢","公司和店裡要讓大家知道的事"], "工作台":["🧰","上班會用到的"], "置物櫃":["🗄","要查的資料、自己的東西"], "休息室":["☕","輕鬆看的、夥伴的事"], "店長室":["📌","店長和辦公室要追的事"] };
+var GRP = { "公佈欄":["📢","公司和店裡要讓大家知道的事"], "工作台":["🧰","上班會用到的"], "置物櫃":["🗄","要查的資料、自己的東西"], "休息室":["☕","輕鬆看的、夥伴的事"], "辦公室":["📌","交辦、健檢這些要追的事"] };
 function grpOf(k){ var r=""; NAV.forEach(function(g){ g[1].forEach(function(it){ if(it[0]===k) r=g[0]; }); }); return r; }
 var $ = function(id){ return document.getElementById(id); };
 function toast(t){ var el=$("toast"); el.textContent=t; el.classList.add("on"); clearTimeout(toast.t); toast.t=setTimeout(function(){el.classList.remove("on");},2400); }
@@ -1043,7 +1043,7 @@ var NAV = [
   ["工作台",[["log","日誌","v1",ALL],["checks","檢查表","v1",ALL],["prep","撿貨備料","v1",ALL],["orders","叫貨","later",ALL],["shift","班表","later",ALL],["rules","守則","later",ALL],["report","回報＋QA","later",ALL]]],
   ["置物櫃",[["sop","SOP","later",ALL],["handbook","好初手冊","later",ALL],["station","工作站訓練","later",ALL],["me","個人資料","later",ALL]]],
   ["休息室",[["biweekly","雙週報","later",ALL],["social","留言板","later",ALL],["perks","福利區","later",ALL]]],
-  ["店長室",[["assign","交辦事項","v1",BOSS],["inspect","門市健檢","later",BOSS],["stores","四店總覽","v1",["office"]],["admin","人員和紀錄","v1",["office"]]]]
+  ["辦公室",[["assign","交辦事項","v1",BOSS],["inspect","門市健檢","later",BOSS],["stores","四店總覽","v1",["office"]],["admin","人員和紀錄","v1",["office"]]]]
 ];
 // 電腦選單：整項都是「之後」的兩個大項先收起來，點了才打開
 var openBig = { "置物櫃":false, "休息室":false };
@@ -1075,7 +1075,7 @@ var ICON = { news:"📢", events:"🎉", log:"📖", tasks:"☑", checks:"📋",
 function sheetHtml(){ var g = NAV.filter(function(x){ return x[0]===sheetGrp; })[0]; if(!g) return ''; var d = dots();
   return '<div class="sheet"><h3>'+g[0]+'<small>'+GRP[g[0]][1]+'</small></h3><div class="tiles">'+g[1].filter(function(it){ return it[3].indexOf(role)>=0; }).map(function(it){ var n=d[it[0]], lt=it[2]==="later";
     return '<button class="tile'+(lt?" later":"")+'" data-go="'+it[0]+'" aria-current="'+(page===it[0])+'"><em>'+(ICON[it[0]]||"")+'</em>'+it[1]+(lt?'<small>之後</small>':'')+(n?'<span class="dot">'+n+'</span>':'')+'</button>'; }).join("")+'</div></div>'; }
-function phoneNote(){ return '<aside class="pnote"><div class="think" style="margin-top:0"><h3>手機和電腦差在哪</h3><ol style="margin:0;padding-left:22px"><li><b>手機下面是大項：公佈欄、工作台、置物櫃、休息室</b>，點一個，裡面的小項從下面彈出來，再點一次收起來。（社長 1/1 定的分法和名字）</li><li>電腦左邊選單是同一個分法，大項下面直接列小項。</li><li>店長和辦公室多第五項，放交辦事項、門市健檢、四店總覽、人員和紀錄；店員看不到。名字我先放「店長室」，等社長取。</li><li>彈出來時，大項名字旁邊有一行小字說明裡面是什麼；「上班功能」沒有再包一層，檢查表、撿貨備料、叫貨直接攤開。</li><li>虛線的格子是之後才做的。</li><li>哪裡有事，就在那一格和它的大項標紅色數字（只標公告欄和交辦事項）。</li><li>店員打開先進日誌，店長和辦公室先進交辦事項。</li><li>電腦上並排的卡片，手機上一張一張往下排。</li></ol></div><p class="muted small" style="margin-top:14px">上面黑色那排可以切「電腦／手機」和三種身分，同一頁兩邊對照著看。</p></aside>'; }
+function phoneNote(){ return '<aside class="pnote"><div class="think" style="margin-top:0"><h3>手機和電腦差在哪</h3><ol style="margin:0;padding-left:22px"><li><b>手機下面是大項：公佈欄、工作台、置物櫃、休息室</b>，點一個，裡面的小項從下面彈出來，再點一次收起來。（社長 1/1 定的分法和名字）</li><li>電腦左邊選單是同一個分法，大項下面直接列小項。</li><li>店長和辦公室多第五項，放交辦事項、門市健檢、四店總覽、人員和紀錄；店員看不到。這一項叫「辦公室」。（社長 1/1 取的）</li><li>彈出來時，大項名字旁邊有一行小字說明裡面是什麼；「上班功能」沒有再包一層，檢查表、撿貨備料、叫貨直接攤開。</li><li>虛線的格子是之後才做的。</li><li>哪裡有事，就在那一格和它的大項標紅色數字（只標公告欄和交辦事項）。</li><li>店員打開先進日誌，店長和辦公室先進交辦事項。</li><li>電腦上並排的卡片，手機上一張一張往下排。</li></ol></div><p class="muted small" style="margin-top:14px">上面黑色那排可以切「電腦／手機」和三種身分，同一頁兩邊對照著看。</p></aside>'; }
 // 每一塊照順序套顏色組的第 1 到第 4 個顏色（越上面越重要）；標「之後」的和填寫用的格子不套
 function colorize(){ var n=0; [].forEach.call(document.querySelectorAll('.main .grid > .card'),function(c){
   if(c.classList.contains("later")||c.classList.contains("compose")) return; var h=c.querySelector("h3"); if(!h||h.parentNode!==c) return; n++;
@@ -1092,7 +1092,7 @@ function render0(){
   var who = role==="staff"?"小美｜一店 店員":role==="mgr"?"阿寶｜一店 店長":"小芸｜辦公室（四店）";
   var side='<div class="brand"><i></i>好初門市</div><div class="who">'+who+'</div>'+NAV.map(function(g){
     var vis=g[1].filter(function(it){ return it[3].indexOf(role)>=0; });
-    if(!vis.length) return ''; // 這個身分看不到的大項整個不出現（店員沒有店長室）
+    if(!vis.length) return ''; // 這個身分看不到的大項整個不出現（店員沒有辦公室這一項）
     var isOpen=!g[0]||openBig[g[0]]!==false, sum=0; vis.forEach(function(it){ sum+=dots()[it[0]]||0; });
     return (g[0]?'<button class="big" data-big="'+g[0]+'">'+g[0]+'<small>'+GRP[g[0]][1]+'</small>'+(!isOpen&&sum?'<span class="dot">'+sum+'</span>':'')+'<em>'+(isOpen?'▾':'▸')+'</em></button>':'')+'<div class="'+(g[0]?'subs':'')+'"'+(isOpen?'':' hidden')+'>'+vis.map(function(it){
       var dot=dots()[it[0]];
