@@ -962,9 +962,9 @@ P.station = function(){
     think(["工作站訓練不重做，先連到現有的「員工技能地圖」，之後再併進來。（社長 12/31 決定）","併進來之前兩邊各自運作：登入分開、資料分開，這邊不會動到那邊的資料。","之後併進來時要談的：用同一個登入、要不要提醒「考核快到期」、門市日誌要不要出現「誰通過哪一站」。","各站 SOP 和員工手冊（教材內容）是另一件事，資料在營運知識庫和雲端硬碟，還沒整理。"]);
 };
 P.report = function(){
-  return head("回報＋QA", scope())+status("later","現在掃 QR 填表單的都搬來這裡。填完會自動出現在門市日誌。QA（有問題問這裡）是社長 1/1 新加的，先畫一塊，怎麼運作還沒談。")+
+  return head("回報＋QA", scope())+status("later","現在掃 QR 填表單的都搬來這裡。填完會自動出現在門市日誌。QA 是常見問題整理：大家常問的問題和答案排成一頁，可以搜尋，先查這裡、查不到再問人。（社長 1/1 決定）")+
     '<div class="grid">'+["食材報廢","設備維修","客訴","客人稱讚","遺失物","改善提案"].map(function(s){ return '<button class="card go c4" data-toast="試玩版：填「'+s+'」的短表單"><h3>'+s+'</h3><p class="muted small">點了填一張短表單</p></button>'; }).join("")+
-    card("c12",isMgr()?"等處理的":"我回報過的",li("冷飲機右邊出水變慢","設備維修｜阿哲｜今天",'<span class="tag yellow">處理中</span>')+li("客訴：內用等太久","小安｜今天",isMgr()?btn("寫處理結果"):'<span class="tag">店長已知道</span>')+li("吐司邊報廢 12 片","小美｜今天",'<span class="tag">已收到</span>'))+card("c12","QA｜有問題問這裡",li("蛋餅皮破了可以出嗎？","小安問｜店長回了")+li("外送單漏了飲料怎麼處理？","阿哲問｜還沒有人回"),"later")+'</div>';
+    card("c12",isMgr()?"等處理的":"我回報過的",li("冷飲機右邊出水變慢","設備維修｜阿哲｜今天",'<span class="tag yellow">處理中</span>')+li("客訴：內用等太久","小安｜今天",isMgr()?btn("寫處理結果"):'<span class="tag">店長已知道</span>')+li("吐司邊報廢 12 片","小美｜今天",'<span class="tag">已收到</span>'))+card("c12","QA｜常見問題",'<div class="chips"><span class="chip on">搜尋：蛋餅皮</span><span class="chip">餐點</span><span class="chip">外送</span><span class="chip">收銀</span><span class="chip">客人</span></div>'+li("<b>蛋餅皮破了可以出嗎？</b>","小破可以，破到餡料露出來就重做。")+li("<b>外送單漏了飲料怎麼處理？</b>","先打給客人道歉，再問當班負責的人要補送還是退款。")+li("<b>客人說要統編但已經結帳了？</b>","請當班負責的人作廢重開，不要自己改。")+'<p class="muted small">查不到的：現場問當班負責的人；想問總部的，用雙週報的「總部給你問」。</p>',"later")+'</div>';
 };
 
 P.shift = function(){ var d=["一","二","三","四","五","六","日"], s=["休","早","早","早","休","早","早"];
