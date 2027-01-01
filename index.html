@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>側邊欄版試玩｜好初門市店務系統</title>
+<title>試玩版｜好初門市店務系統</title>
 <!-- 字體：昭源圓體（社長 2027/1/1 選的）。沒網路時會退回機器內建的字 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -110,7 +110,7 @@
   .sw[aria-pressed="true"] { outline:3px solid var(--white); outline-offset:2px; }
   .switch .tname { font-weight:700; color:var(--lime); }
   .big { display:flex; align-items:center; gap:8px; width:100%; min-height:46px; margin-top:10px; padding:0 12px; border:0; border-top:2px solid var(--ink); background:transparent; font-size:18px; font-weight:700; text-align:left; }
-  .big em { margin-left:auto; font-style:normal; color:var(--faint); } .big .dot { min-width:24px; padding:0 7px; border-radius:999px; background:var(--red); color:var(--white); font-size:13px; text-align:center; }
+  .big { flex-wrap:wrap; row-gap:0; padding-top:6px; padding-bottom:6px; } .big small { order:9; flex:0 0 100%; font-size:13px; font-weight:400; color:var(--soft); } .big em { margin-left:auto; font-style:normal; color:var(--faint); } .big .dot { min-width:24px; padding:0 7px; border-radius:999px; background:var(--red); color:var(--white); font-size:13px; text-align:center; }
   .big.locked { color:var(--line); text-decoration:line-through; cursor:default; }
   .subs .nav { padding-left:26px; min-height:42px; font-size:16px; }
   .stage { display:flex; gap:32px; justify-content:center; align-items:flex-start; padding:24px; flex-wrap:wrap; }
@@ -134,7 +134,7 @@
   .pnote { flex:1 1 380px; max-width:560px; }
   .tabs.two button { min-height:52px; } .tabs.two button:nth-child(-n+4) { border-bottom:1px solid var(--line); } .tabs button.lt { color:var(--faint); }
   .sheet { flex:0 0 auto; max-height:55%; overflow-y:auto; padding:12px; border-top:2px solid var(--ink); background:var(--white); }
-  .sheet h3 { margin:0 0 8px; font-size:16px; } .sheet .tiles { grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; } .sheet .tile { min-height:74px; padding:8px 4px; font-size:15px; } .sheet .tile em { font-size:22px; } .sheet .tile.later { min-height:74px; }
+  .sheet h3 { margin:0 0 8px; font-size:18px; } .sheet h3 small { margin-left:10px; font-size:14px; font-weight:400; color:var(--soft); } .sheet .tile[aria-current="true"] { background:var(--lime); } .sheet .tiles { grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; } .sheet .tile { min-height:74px; padding:8px 2px; font-size:14px; } .sheet .tile em { font-size:22px; } .sheet .tile.later { min-height:74px; }
   .switch .ver { margin-left:18px; display:inline-flex; gap:6px; align-items:center; flex-wrap:wrap; }
   .tiles { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
   .tile { position:relative; display:grid; gap:2px; place-items:center; align-content:center; min-height:104px; padding:12px 8px; border:2px solid var(--ink); border-radius:12px; background:var(--white); font-size:17px; font-weight:700; text-align:center; }
@@ -204,12 +204,11 @@
 <div class="toast" id="toast"></div>
 
 <script>
-// 側邊欄版：大家同一套模組，不同職位只差某幾格看不看得到。全部假資料。
+// 試玩版：大家同一套模組，不同職位只差某幾格看不看得到。全部假資料。
 var role = "staff", page = "log", logView = "day", device = "pc";
-var navVer = "F", started = false; // 手機功能列的排法：A 原本的、B「今天」首頁、C 功能格子首頁、D 三格加寫一筆（社長 1/1 說 B、C、D 都做做看）
-var VERS = [["A","原本的"],["B","今天"],["C","格子"],["D","三格"],["E","兩排"],["F","大項"]];
-var sheetGrp = ""; // F：下面是大項，點了在上面彈出小項（社長 1/1 提的）。E：下面兩排（社長 1/1 提的）
-var GRP = { "門市運作":["門市","🏪"], "店務追蹤":["追蹤","📌"], "教育訓練":["訓練","🎓"], "夥伴":["夥伴","🙂"], "管理":["管理","🏬"] };
+var started = false;
+var sheetGrp = ""; // 手機：下面是大項，點了在上面彈出小項（社長 1/1 選的排法）
+var GRP = { "公佈欄":["📢","公司和店裡要讓大家知道的事"], "工作台":["🧰","上班會用到的"], "置物櫃":["🗄","要查的資料、自己的東西"], "休息室":["☕","輕鬆看的、夥伴的事"], "店長室":["📌","店長和辦公室要追的事"] };
 function grpOf(k){ var r=""; NAV.forEach(function(g){ g[1].forEach(function(it){ if(it[0]===k) r=g[0]; }); }); return r; }
 var $ = function(id){ return document.getElementById(id); };
 function toast(t){ var el=$("toast"); el.textContent=t; el.classList.add("on"); clearTimeout(toast.t); toast.t=setTimeout(function(){el.classList.remove("on");},2400); }
@@ -492,7 +491,7 @@ P.news = function(){
     var it = { key:"n:"+a.id, kind:"nann", ref:a, title:a.title, sub:a.by+'｜'+a.at+(a.aud==="mgr"?'｜只給店長':'')+(a.pin?'｜特別叮囑':'')+(isMgr()&&inS1(a)&&a.aud==="all"?'｜一店 '+annCount(a)+' 看過':''),
       noTys:true, read:!isOffice()&&a.read[role], tag:'<span class="rty"><i class="ty">'+a.types[0]+'</i>'+(a.types.length>1?'<i class="ty">+'+(a.types.length-1)+'</i>':'')+'</span>' };
     return '<div class="item" data-k="'+a.title+' '+a.body+'">'+row(it)+'</div>'; }).join("");
-  return head("公告", scope(), isMgr()&&!composing?act("寫公告","news:new",true):"")+status("v1","沒看過的排最上面，看過的字會變淺。"+"看公告、按「我看過了」。"+(isMgr()?"寫一次，按「複製到 LINE」貼到群組，兩邊就都有。":"從 LINE 群組點連結，會直接打開那一則。"))+
+  return head("公告欄", scope(), isMgr()&&!composing?act("寫公告","news:new",true):"")+status("v1","沒看過的排最上面，看過的字會變淺。"+"看公告、按「我看過了」。"+(isMgr()?"寫一次，按「複製到 LINE」貼到群組，兩邊就都有。":"從 LINE 群組點連結，會直接打開那一則。"))+
     '<div class="grid">'+(composing?composeCard():'')+
     pins.map(function(a){ return '<div class="c12 shout">特別叮囑：'+a.body+'<span>'+a.by+'｜放到'+a.pin+'｜檢查表最上面也會有這一句</span></div>'; }).join("")+
     '<div class="card c12"><h3>全部公告'+(unread?'<span class="tag red">'+unread+' 則還沒看</span>':'')+'</h3><input id="q" class="q" type="search" placeholder="用關鍵字找公告" value="'+esc(newsQ)+'">'+typeChips(all,newsType,"nty")+
@@ -539,7 +538,7 @@ P.orders = function(){
   var hist = LOGD.orders.slice().reverse().map(function(o){ return li(o.vendor+"｜"+o.item, "今天 "+o.at+"｜"+o.from+" 叫的｜"+o.arrive+" 到｜交給 "+o.to); }).join("")+li("菜商｜生菜 3 箱、高麗菜 2 顆","昨天 13:40｜阿哲 叫的｜今天到")+li("麵包廠｜吐司 8 條","昨天 10:15｜阿凱 叫的｜今天到")+li("蛋商｜蛋 10 盤","12/29 11:00｜阿寶 叫的｜今天到")+li("麵包廠｜漢堡 60 個","12/29 10:20｜阿凱 叫的｜12/30 到");
   return head("叫貨", "一店｜12/31（四）", storePick())+status("later","今天要叫什麼、今天會到什麼，都在這一頁按。門市日誌只放提醒，點過來這裡。"+(isOffice()?"辦公室只能看。":""))+
     '<div class="grid">'+logGoods()+'<div class="card c12"><h3>最近叫的</h3><p class="muted small">新的在上面。之後可以用廠商或品項找。</p>'+hist+'</div></div>'+
-    think(["叫貨自己一個模組，放在「門市運作」下面。門市日誌只提醒今天要叫幾樣、會到幾樣，點一下連過來。（社長 12/31 的想法）","「今天要叫的貨」兩種來源：固定的（哪一樣、星期幾叫，之後在設定裡排）、有人提的。每一樣旁邊寫上次叫多少，叫的時候有個參考。","叫完按「叫好了」，填數量和哪天到；到了那天自己出現在「今天會到的貨」，上面寫著當初叫的數量。收到按「到了」。","「最近叫的」是叫貨紀錄，一筆一行。","先放「之後」，不算第一版。之後可能要從多店系統拉資料、共用資料庫，因為還可能做叫貨的預估建議。（社長 12/31）真的要做時先對好資料怎麼接，品項和廠商不另外建一套。","還沒決定的：固定清單從哪來；要不要填實際收到幾個。"]);
+    think(["叫貨自己一個模組，放在「工作台」裡面。門市日誌只提醒今天要叫幾樣、會到幾樣，點一下連過來。（社長 12/31 的想法）","「今天要叫的貨」兩種來源：固定的（哪一樣、星期幾叫，之後在設定裡排）、有人提的。每一樣旁邊寫上次叫多少，叫的時候有個參考。","叫完按「叫好了」，填數量和哪天到；到了那天自己出現在「今天會到的貨」，上面寫著當初叫的數量。收到按「到了」。","「最近叫的」是叫貨紀錄，一筆一行。","先放「之後」，不算第一版。之後可能要從多店系統拉資料、共用資料庫，因為還可能做叫貨的預估建議。（社長 12/31）真的要做時先對好資料怎麼接，品項和廠商不另外建一套。","還沒決定的：固定清單從哪來；要不要填實際收到幾個。"]);
 };
 function logOrderForm(){ var n = orderFor ? byId(NEED,orderFor) : null;
   return '<div class="compose"><label class="field"><b>哪家廠商</b><input id="ov" type="text" placeholder="例如：麵包廠" value="'+(n?n.vendor:'')+'"></label><label class="field"><b>叫了什麼、多少</b><input id="oi" type="text" placeholder="例如：漢堡 60 個" value="'+(n?n.item+' ':'')+'"></label><label class="field"><b>什麼時候到</b><input id="oa" type="text" placeholder="例如：1/2（六）"></label><div class="field"><b>交給誰</b><div class="checks"><select id="ot"><option>明天早班</option>'+CREW.map(function(x){ return '<option>'+x+'</option>'; }).join("")+'</select></div></div><div class="acts">'+act("寫進日誌","lg:osave",true)+act("先不寫","lg:cancel")+'</div></div>'; }
@@ -944,13 +943,13 @@ P.assign = function(){
 };
 
 P.sop = function(){
-  return head("各站 SOP", isOffice()?"四家店":"一店的版本", isOffice()?btn("發布內容"):"")+status("later","各工作站的操作步驟和影片。內容在 Notion 寫，發布到這裡；店員只看到自己店的完整版本。")+
+  return head("SOP", isOffice()?"四家店":"一店的版本", isOffice()?btn("發布內容"):"")+status("later","各工作站的操作步驟和影片。內容在 Notion 寫，發布到這裡；店員只看到自己店的完整版本。")+
     '<div class="grid">'+card("c12","想找什麼？",'<div class="chips"><span class="chip on">搜尋：蛋餅皮破了怎麼辦</span><span class="chip">最近更新</span><span class="chip">我還沒看的</span></div>')+
     ["煎台站","組合區","飲料區","櫃台","外場"].map(function(n,i){ return card("c4",n,li("操作步驟",(5+i)+" 份")+li("影片",(2+i%3)+" 支")+li("餐點組成","照片＋份量")); }).join("")+
     card("c4","出狀況的時候",li("停電、停水")+li("客人不舒服")+li("設備壞掉")+li("食材不夠"))+'</div>';
 };
 P.handbook = function(){
-  return head("員工手冊","四家店一樣")+status("later","上班的規矩和福利。")+
+  return head("好初手冊","四家店一樣")+status("later","上班的規矩和福利。")+
     '<div class="grid">'+card("c6","剛來的時候",li("上班第一天")+li("制服和儀容")+li("店裡的稱呼和文化"))+card("c6","班和假",li("班別時間")+li("請假和換班")+li("加班"))+
     card("c6","薪水和福利",li("薪資和獎金怎麼算")+li("員工餐")+li("勞健保"))+card("c6","最近更新",li("請假規則改了第 2 點","12/20")+li("制服領取方式","12/05"))+'</div>';
 };
@@ -961,9 +960,9 @@ P.station = function(){
     think(["工作站訓練不重做，先連到現有的「員工技能地圖」，之後再併進來。（社長 12/31 決定）","併進來之前兩邊各自運作：登入分開、資料分開，這邊不會動到那邊的資料。","之後併進來時要談的：用同一個登入、要不要提醒「考核快到期」、門市日誌要不要出現「誰通過哪一站」。","各站 SOP 和員工手冊（教材內容）是另一件事，資料在營運知識庫和雲端硬碟，還沒整理。"]);
 };
 P.report = function(){
-  return head("回報", scope())+status("later","現在掃 QR 填表單的都搬來這裡。填完會自動出現在門市日誌。")+
+  return head("回報＋QA", scope())+status("later","現在掃 QR 填表單的都搬來這裡。填完會自動出現在門市日誌。QA（有問題問這裡）是社長 1/1 新加的，先畫一塊，怎麼運作還沒談。")+
     '<div class="grid">'+["食材報廢","設備維修","客訴","客人稱讚","遺失物","改善提案"].map(function(s){ return '<button class="card go c4" data-toast="試玩版：填「'+s+'」的短表單"><h3>'+s+'</h3><p class="muted small">點了填一張短表單</p></button>'; }).join("")+
-    card("c12",isMgr()?"等處理的":"我回報過的",li("冷飲機右邊出水變慢","設備維修｜阿哲｜今天",'<span class="tag yellow">處理中</span>')+li("客訴：內用等太久","小安｜今天",isMgr()?btn("寫處理結果"):'<span class="tag">店長已知道</span>')+li("吐司邊報廢 12 片","小美｜今天",'<span class="tag">已收到</span>'))+'</div>';
+    card("c12",isMgr()?"等處理的":"我回報過的",li("冷飲機右邊出水變慢","設備維修｜阿哲｜今天",'<span class="tag yellow">處理中</span>')+li("客訴：內用等太久","小安｜今天",isMgr()?btn("寫處理結果"):'<span class="tag">店長已知道</span>')+li("吐司邊報廢 12 片","小美｜今天",'<span class="tag">已收到</span>'))+card("c12","QA｜有問題問這裡",li("蛋餅皮破了可以出嗎？","小安問｜店長回了")+li("外送單漏了飲料怎麼處理？","阿哲問｜還沒有人回"),"later")+'</div>';
 };
 
 P.shift = function(){ var d=["一","二","三","四","五","六","日"], s=["休","早","早","早","休","早","早"];
@@ -984,24 +983,39 @@ P.inspect = function(){
 };
 
 P.social = function(){
-  return head("夥伴圈","四家店一起", btn("發一則",true))+status("later","雙週報、具名發文、留言和投票、感謝卡、新人介紹。不做私訊。遊戲化（自己的角色、累積）最後才做，也會放在這一帶。")+
-    '<div class="grid">'+card("c8","大家在說",li('<b>小安</b>　感謝卡 → 阿凱',"謝謝你昨天幫我頂班，還教我翻蛋餅。",'<span class="tag">👏 6</span>')+li('<b>二店 橘子</b>',"我們店的冬季新品海報貼好了，大家看看。",'<span class="tag">💬 3</span>')+li('<b>辦公室 小芸</b>　投票',"尾牙想吃火鍋還是燒肉？",'<span class="tag purple">投票中</span>'))+
-    card("c4","雙週報",li("第 51 期","12/29 出刊")+li("第 50 期","12/15")+li("新夥伴：草莓","中山｜12/28 報到"))+'</div>';
+  return head("留言板","四家店一起", btn("發一則",true))+status("later","具名發文、留言和投票、感謝卡、新人介紹。不做私訊。遊戲化（自己的角色、累積）最後才做，也會放在這一帶。")+
+    '<div class="grid">'+card("c12","大家在說",li('<b>小安</b>　感謝卡 → 阿凱',"謝謝你昨天幫我頂班，還教我翻蛋餅。",'<span class="tag">👏 6</span>')+li('<b>二店 橘子</b>',"我們店的冬季新品海報貼好了，大家看看。",'<span class="tag">💬 3</span>')+li('<b>辦公室 小芸</b>　投票',"尾牙想吃火鍋還是燒肉？",'<span class="tag purple">投票中</span>'))+'</div>';
+};
+P.biweekly = function(){
+  return head("雙週報","四家店一起")+status("later","兩個禮拜出一期，放在這裡給大家看。內容和怎麼出刊還沒談。")+
+    '<div class="grid">'+card("c8","最新一期｜第 51 期",li("<b>這兩週四家店的事</b>","12/29 出刊")+li("新夥伴：草莓","中山｜12/28 報到")+li("冬季新品賣得怎麼樣",""))+card("c4","以前的",li("第 50 期","12/15")+li("第 49 期","12/01")+li("第 48 期","11/17"))+'</div>';
+};
+P.perks = function(){
+  return head("福利區","四家店一樣")+status("later","跟夥伴福利有關的放這裡。裡面要放什麼是 Claude 先猜的，等社長說。")+
+    '<div class="grid">'+card("c6","現在有的福利",li("員工餐","")+li("生日禮","")+li("員工購買優惠",""))+card("c6","最近的",li("尾牙報名","1/10 前")+li("制服換新","1/8 前回報尺寸"))+'</div>';
+};
+P.events = function(){
+  return head("近期活動", scope())+status("later","接下來有什麼活動，照日期排。裡面要放什麼是 Claude 先猜的，等社長說。")+
+    '<div class="grid">'+card("c12","接下來的",li("<b>1/5（二）三項餐點調價</b>","四家店")+li("1/12 或 1/14　店長聚","只有店長")+li("1/24（日）尾牙","四家店")+li("2 月　春季新品上市","日期還沒定"))+'</div>';
+};
+P.rules = function(){
+  return head("守則","四家店一樣")+status("later","上班要守的規矩，短短幾條，上班中隨時查得到。跟「好初手冊」怎麼分是 Claude 先猜的：守則是短的規矩，手冊是完整的說明。等社長說。")+
+    '<div class="grid">'+card("c6","上班的時候",li("制服和儀容")+li("手機什麼時候可以用")+li("遲到、請假怎麼說"))+card("c6","對客人",li("招呼和送餐")+li("客人不滿意的時候")+li("拾獲東西"))+'</div>';
 };
 
 P.me = function(){
-  return head("我的", role==="staff"?"小美｜一店":role==="mgr"?"阿寶｜一店店長":"小芸｜辦公室")+status("later","自己的東西：考核紀錄、制服、請假紀錄，之後還有自己的角色。")+
+  return head("個人資料", role==="staff"?"小美｜一店":role==="mgr"?"阿寶｜一店店長":"小芸｜辦公室")+status("later","自己的東西：考核紀錄、制服、請假紀錄，之後還有自己的角色。")+
     '<div class="grid">'+card("c4","我的角色",'<div class="me"><div class="avatar">'+(role==="staff"?"美":role==="mgr"?"寶":"芸")+'</div><div><p class="muted small">可以換衣服、佈置小屋</p></div></div><div class="chips"><span class="chip on">飲料站 2 星</span><span class="chip">帶新人 ×1</span></div>')+
     card("c4","我的考核紀錄",li("飲料區 通過","12/10")+li("櫃台 通過","11/28"))+card("c4","制服",li("圍裙 2 件","已領｜10/02")+li("帽子 1 頂","已領｜10/02"))+'</div>';
 };
 
 P.settings = function(){
-  var t = tabsFor().slice(0,4).map(function(x){ return x[1]; });
+  var t = tabsFor().map(function(x){ return x[1]; });
   return head("設定", role==="staff"?"小美｜一店":role==="mgr"?"阿寶｜一店店長":"小芸｜辦公室")+status("v1","每個人自己的設定，只改自己的畫面，別人不受影響。現在可以真的點的是「畫面顏色」。")+
     '<div class="grid">'+colorCard()+
-    card("c6","手機下面那一排放哪幾格",'<p class="muted small">之後可以自己挑最常用的四格，電腦的選單也可以調順序。先看個樣子（還不能點）：</p>'+li("現在放的",t.join("、")+"、更多")+li("可以換成","檢查表、撿貨備料、交辦事項…"),"later")+
-    card("c6","我的最愛",'<p class="muted small">之後可以在選單的項目旁邊按星號，加了星號的會排到選單最前面、最好按的位置。先看個樣子（還不能點）：</p>'+li("★ 檢查表","排在最前面")+li("★ 門市日誌","排第二")+li("☆ 公告","沒加星號，照原本的位置"),"later")+'</div>'+
-    think(["「設定」自己一格，不收在「我的」裡面：電腦在左邊選單最下面，手機在右上角的齒輪。（社長 1/1 決定）","畫面顏色：六組，一組一個色系，底色跟著那一組一起換，不用分開選。每個人自己選。（社長 1/1 決定）","之後想加的（社長 1/1 提的，先標「之後」）：自己調手機下面那一排和電腦選單放哪幾格；在選單項目加星號變成我的最愛，排到最前面。","Claude 先假設：設定每個人各存各的；店員點名字登入的也記得住。辦公室不能幫別人設定。"]);
+    card("c6","手機下面那一排放哪幾格",'<p class="muted small">之後可以自己挑最常用的幾格放上來，電腦的選單也可以調順序。先看個樣子（還不能點）：</p>'+li("現在放的",t.join("、"))+li("可以多放","自己最常用的，例如檢查表、撿貨備料"),"later")+
+    card("c6","我的最愛",'<p class="muted small">之後可以在選單的項目旁邊按星號，加了星號的會排到選單最前面、最好按的位置。先看個樣子（還不能點）：</p>'+li("★ 檢查表","排在最前面")+li("★ 日誌","排第二")+li("☆ 公告欄","沒加星號，照原本的位置"),"later")+'</div>'+
+    think(["「設定」自己一格，不收在「個人資料」裡面：電腦在左邊選單最下面，手機在右上角的齒輪。（社長 1/1 決定）","畫面顏色：六組，一組一個色系，底色跟著那一組一起換，不用分開選。每個人自己選。（社長 1/1 決定）","之後想加的（社長 1/1 提的，先標「之後」）：自己調手機下面那一排和電腦選單放哪幾格；在選單項目加星號變成我的最愛，排到最前面。","Claude 先假設：設定每個人各存各的；店員點名字登入的也記得住。辦公室不能幫別人設定。"]);
 };
 
 P.stores = function(){
@@ -1019,16 +1033,18 @@ P.admin = function(){
     card("c6","用自己的 AI 連進來 "+tag("later"),'<p class="muted small">店長和辦公室用自己的身分連，AI 只看得到本人能看的。先只能查。</p>')+'</div>';
 };
 
-// 側邊欄：大家同一套；roles 是「誰看得到」
+// 選單：四個大項（社長 1/1 定的：公佈欄、工作台、置物櫃、休息室），店長和辦公室多第五項。roles 是「誰看得到」
+// 「上班功能」不另外包一層，檢查表、撿貨備料、叫貨直接攤開。店內待辦先維持自己一頁，怎麼併進日誌等社長決定
 var ALL=["staff","mgr","office"], BOSS=["mgr","office"];
 var NAV = [
-  ["門市運作",[["news","公告","v1",ALL],["log","門市日誌","v1",ALL],["tasks","店內待辦","v1",ALL],["checks","檢查表","v1",ALL],["prep","撿貨備料","v1",ALL],["orders","叫貨","later",ALL],["report","回報","later",ALL]]],
-  ["店務追蹤",[["assign","交辦事項","v1",BOSS],["inspect","門市健檢","later",BOSS]]],
-  ["教育訓練",[["sop","各站 SOP","later",ALL],["handbook","員工手冊","later",ALL],["station","工作站訓練","later",ALL]]],
-  ["夥伴",[["shift","班表","later",ALL],["social","夥伴圈","later",ALL],["me","我的","later",ALL]]],
-  ["管理",[["stores","四店總覽","v1",["office"]],["admin","人員和紀錄","v1",["office"]]]]
+  ["公佈欄",[["news","公告欄","v1",ALL],["events","近期活動","later",ALL]]],
+  ["工作台",[["log","日誌","v1",ALL],["tasks","店內待辦","v1",ALL],["checks","檢查表","v1",ALL],["prep","撿貨備料","v1",ALL],["orders","叫貨","later",ALL],["shift","班表","later",ALL],["rules","守則","later",ALL],["report","回報＋QA","later",ALL]]],
+  ["置物櫃",[["sop","SOP","later",ALL],["handbook","好初手冊","later",ALL],["station","工作站訓練","later",ALL],["me","個人資料","later",ALL]]],
+  ["休息室",[["biweekly","雙週報","later",ALL],["social","留言板","later",ALL],["perks","福利區","later",ALL]]],
+  ["店長室",[["assign","交辦事項","v1",BOSS],["inspect","門市健檢","later",BOSS],["stores","四店總覽","v1",["office"]],["admin","人員和紀錄","v1",["office"]]]]
 ];
-var openBig = {};
+// 電腦選單：整項都是「之後」的兩個大項先收起來，點了才打開
+var openBig = { "置物櫃":false, "休息室":false };
 var ROLES = [["staff","店員"],["mgr","店長"],["office","辦公室／區經理"]];
 function canSee(k){ if(k==="settings") return true; var ok=false; NAV.forEach(function(g){ g[1].forEach(function(it){ if(it[0]===k && it[3].indexOf(role)>=0) ok=true; }); }); return ok; }
 
@@ -1049,60 +1065,15 @@ function colorCard(){
 }
 var THEMES = [["萊姆（現在的）","#DDF700","#F3FCC6"],["珊瑚橘","#FF7A59","#FFE6DE"],["蛋黃","#FFC533","#FFF2CC"],["薄荷綠","#3DDC97","#D9F8EA"],["天空藍","#5CC8FF","#DDF3FF"],["蜜桃粉","#FF8FB8","#FFE3EE"],["薰衣草","#B9A2FF","#EDE7FF"]], theme = 1;
 function applyThewhoAmI(){ var t=THEMES[theme], st=document.documentElement.style; st.setProperty("--lime",t[1]); st.setProperty("--lime-soft",t[2]); }
-// 手機下面五格：第一格是打開系統會進的那一頁（店員是門市日誌，店長和辦公室是交辦）
-function home(){ if(device==="phone" && navVer==="C") return "all"; if(device==="phone" && (navVer==="B"||navVer==="D")) return "today"; return role==="staff" ? "log" : "assign"; }
-function tabsFor(){
-  if(navVer==="B") return role==="staff" ? [["today","今天","☀"],["log","日誌","📖"],["checks","檢查表","📋"],["all","全部","▦"]] : role==="mgr" ? [["today","今天","☀"],["assign","交辦","📌"],["log","日誌","📖"],["all","全部","▦"]] : [["today","今天","☀"],["assign","交辦","📌"],["stores","四店","🏬"],["all","全部","▦"]];
-  if(navVer==="C") return [["all","首頁","▦"],["settings","設定","⚙"]];
-  if(navVer==="E") return role==="staff" ? [["log","日誌","📖"],["news","公告","📢"],["tasks","待辦","☑"],["checks","檢查表","📋"],["prep","撿貨備料","📦"],["orders","叫貨","🚚"],["report","回報","⚠"],["all","全部","▦"]]
-    : role==="mgr" ? [["assign","交辦","📌"],["news","公告","📢"],["log","日誌","📖"],["tasks","待辦","☑"],["checks","檢查表","📋"],["prep","撿貨備料","📦"],["orders","叫貨","🚚"],["all","全部","▦"]]
-    : [["assign","交辦","📌"],["stores","四店","🏬"],["news","公告","📢"],["log","日誌","📖"],["tasks","待辦","☑"],["checks","檢查表","📋"],["prep","撿貨備料","📦"],["all","全部","▦"]];
-  if(navVer==="F") return NAV.filter(function(g){ return g[1].some(function(it){ return it[3].indexOf(role)>=0; }); }).map(function(g){ return ["grp:"+g[0], GRP[g[0]][0], GRP[g[0]][1]]; });
-  if(navVer==="D") return [["today","今天","☀"],["write",isOffice()?"交辦一件":"寫一筆","＋"],["all","全部","▦"]];
-  return role==="staff"
-  ? [["log","日誌","📖"],["news","公告","📢"],["tasks","待辦","☑"],["checks","檢查表","📋"],["more","更多","⋯"]]
-  : [["assign","交辦","📌"],["news","公告","📢"],["log","日誌","📖"],["tasks","待辦","☑"],["more","更多","⋯"]]; }
-function morePage(){
-  var inTabs = tabsFor().map(function(t){ return t[0]; });
-  return head("更多","")+'<div class="gapcol" style="display:grid;gap:10px">'+NAV.map(function(g){ var its=g[1].filter(function(it){ return inTabs.indexOf(it[0])<0 && it[3].indexOf(role)>=0; }); if(!its.length) return "";
-    return '<h3 style="margin-top:10px">'+(g[0]||"")+'</h3>'+its.map(function(it){ var dot=dots()[it[0]]; return '<button class="more" data-go="'+it[0]+'">'+it[1]+(dot?'<span class="tag red" style="margin-left:auto">'+dot+'</span>':'<span style="margin-left:auto">'+(it[2]==="later"?tag("later"):"›")+'</span>')+'</button>'; }).join(""); }).join("")+'</div>';
-}
-var ICON = { news:"📢", log:"📖", tasks:"☑", checks:"📋", prep:"📦", orders:"🚚", report:"⚠", assign:"📌", inspect:"🔍", sop:"📘", handbook:"📗", station:"🎓", shift:"🗓", social:"💬", me:"🙂", stores:"🏬", admin:"👥" };
-// 每一格現在有沒有事：n 是紅色數字，sub 是一句話。「今天」那一頁和格子都用這一份
-function todayInfo(){
-  var d = dots(), o = {};
-  var nn = d.news||0; o.news = { n:nn, sub: isOffice() ? "發公告、看誰看了" : nn ? nn+" 則還沒看" : "都看過了" };
-  var arr = ARRIVE.filter(function(x){ return !x.got; }).length;
-  o.log = { n:0, sub: isOffice() ? "看各店今天的事" : "交接 3 則"+(arr?"｜今天會到 "+arr+" 樣貨":"") };
-  var cnt = function(ls){ var l = TASKS.filter(function(t){ return ls.indexOf(t.list)>=0 && !t.skip; }); return l.filter(function(t){ return t.done; }).length+"／"+l.length; };
-  o.checks = { n:0, sub:"開店 "+cnt(["open"])+"｜值日生 "+cnt(["out","in"]) };
-  var td = TODOS.filter(function(t){ return !t.done && !t.skip; }), tdToday = td.filter(function(t){ return t.due==="今天"; }).length;
-  o.tasks = { n:tdToday, sub: td.length ? "還有 "+td.length+" 件"+(tdToday?"，"+tdToday+" 件今天要做":"") : "都做完了" };
-  o.prep = { n:0, sub: pickDone ? "今天撿好了" : "今天還沒撿貨" };
-  if(d.assign!==undefined) o.assign = { n:d.assign, sub: d.assign ? (isOffice()?d.assign+" 件要看":d.assign+" 件還沒做完") : "沒有要處理的" };
-  o.stores = { n:0, sub:"四家店今天的狀況" }; o.admin = { n:0, sub:"人員、誰改了什麼" };
-  return o;
-}
-function keyCard(){ var keys = LOGD.notes.filter(function(n){ return n.key && isToday(n); });
-  return '<div class="grid"><div class="card c12"><h3>今天重要的事</h3>'+(keys.length ? keys.map(function(n){ return li('<b>'+n.text+'</b>', n.who+(n.at?'　今天 '+n.at:'')); }).join("") : '<p class="muted small">今天沒有特別要注意的。</p>')+'</div></div>'; }
-function todayPage(){
-  var info = todayInfo(), order = role==="staff" ? ["news","checks","tasks","log","prep"] : role==="mgr" ? ["assign","news","checks","tasks","log","prep"] : ["assign","stores","news","log"];
-  var name = {}; NAV.forEach(function(g){ g[1].forEach(function(it){ name[it[0]]=it[1]; }); });
-  var rows = order.map(function(k){ var x=info[k]; return '<button class="trow'+(x.n?"":" quiet")+'" data-go="'+k+'"><em>'+ICON[k]+'</em><span class="tt">'+name[k]+'<small>'+x.sub+'</small></span>'+(x.n?'<span class="tag red">'+x.n+'</span>':'<span>›</span>')+'</button>'; }).join("");
-  return head("今天", isOffice()?"四家店｜12/31（四）":"一店｜12/31（四）")+status("v1","打開系統第一個看到這一頁：今天跟你有關的事全部排在這裡，有紅色數字的是還沒處理的。點哪一條就進那一頁。")+(isOffice()?"":keyCard())+'<div style="display:grid;gap:10px;margin-top:12px">'+rows+'</div>';
-}
-function allPage(){
-  var info = todayInfo(), isHome = navVer==="C", v1 = [], later = [];
-  NAV.forEach(function(g){ g[1].forEach(function(it){ if(it[3].indexOf(role)<0) return; (it[2]==="later"?later:v1).push(it); }); });
-  var tile = function(it){ var x = info[it[0]]||{}, lt = it[2]==="later";
-    return '<button class="tile'+(lt?" later":"")+'" data-go="'+it[0]+'"><em>'+(ICON[it[0]]||"")+'</em>'+it[1]+(lt?'<small>之後</small>':(isHome&&x.sub?'<small>'+x.sub+'</small>':''))+(x.n?'<span class="dot">'+x.n+'</span>':'')+'</button>'; };
-  return head(isHome?"好初門市":"全部功能", isHome?(isOffice()?"四家店｜12/31（四）":"一店｜12/31（四）"):"")+(isHome?status("v1","打開系統第一個看到這一頁：所有功能排成一格一格，有事的那一格標紅色數字。要回來按下面的「首頁」。")+(isOffice()?"":keyCard())+'<div style="height:12px"></div>':'')+
-    '<div class="tiles">'+v1.map(tile).join("")+'</div>'+(later.length?'<h3 style="margin:18px 0 8px">之後才做的</h3><div class="tiles">'+later.map(tile).join("")+'</div>':'');
-}
-function sheetHtml(){ var g = NAV.filter(function(x){ return x[0]===sheetGrp; })[0]; if(!g) return ''; var info = todayInfo();
-  return '<div class="sheet"><h3>'+g[0]+'</h3><div class="tiles">'+g[1].filter(function(it){ return it[3].indexOf(role)>=0; }).map(function(it){ var x=info[it[0]]||{}, lt=it[2]==="later";
-    return '<button class="tile'+(lt?" later":"")+'" data-go="'+it[0]+'"><em>'+(ICON[it[0]]||"")+'</em>'+it[1]+(lt?'<small>之後</small>':'')+(x.n?'<span class="dot">'+x.n+'</span>':'')+'</button>'; }).join("")+'</div></div>'; }
-function phoneNote(){ return '<aside class="pnote"><div class="think" style="margin-top:0"><h3>手機和電腦差在哪（我的假設）</h3><ol style="margin:0;padding-left:22px"><li><b>手機的排法有四種可以切（上面黑色那排「手機排法」）</b>，社長 1/1 說用起來很分散，B、C、D 都做出來比：A 原本的（下面五格，照功能分）；B「今天」首頁（今天跟你有關的事排成一頁，下面四格）；C 格子首頁（所有功能一格一格，下面只有首頁和設定）；D 三格（今天、寫一筆、全部）；E 兩排（下面放兩排八格，社長提的）；F 大項（下面是門市、追蹤、訓練、夥伴這些大項，點了往上彈出裡面的小項，社長提的）。下面第 2、3 點講的是 A。</li><li>模組完全一樣，只是左側邊欄變成下面一排五格。</li><li>下面固定放最常用的四個，其他都收在「更多」。店員是日誌、公告、待辦、檢查表；店長和辦公室是交辦、公告、日誌、待辦。第一格就是打開系統會進的那一頁。</li><li>第一版沒有「通知中心」，哪一格有事就在那一格標紅色數字。（社長 1/1 決定）</li><li>電腦上並排的卡片，手機上一張一張往下排。</li><li>寬的表格（四店總覽、交辦清單）在手機上先用左右滑，之後可以改成一店一張卡。</li><li>店員幾乎只用手機；店長兩邊都用；辦公室主要用電腦。</li></ol></div><p class="muted small" style="margin-top:14px">上面黑色那排可以切「電腦／手機」和三種身分，同一頁兩邊對照著看。</p></aside>'; }
+// 打開系統會進的那一頁：店員是日誌，店長和辦公室是交辦事項
+function home(){ return role==="staff" ? "log" : "assign"; }
+// 手機下面那一排：看得到的大項，一項一格
+function tabsFor(){ return NAV.filter(function(g){ return g[1].some(function(it){ return it[3].indexOf(role)>=0; }); }).map(function(g){ return ["grp:"+g[0], g[0], GRP[g[0]][0]]; }); }
+var ICON = { news:"📢", events:"🎉", log:"📖", tasks:"☑", checks:"📋", prep:"📦", orders:"🚚", shift:"🗓", rules:"📏", report:"⚠", sop:"📘", handbook:"📗", station:"🎓", me:"🙂", biweekly:"📰", social:"💬", perks:"🎁", assign:"📌", inspect:"🔍", stores:"🏬", admin:"👥" };
+function sheetHtml(){ var g = NAV.filter(function(x){ return x[0]===sheetGrp; })[0]; if(!g) return ''; var d = dots();
+  return '<div class="sheet"><h3>'+g[0]+'<small>'+GRP[g[0]][1]+'</small></h3><div class="tiles">'+g[1].filter(function(it){ return it[3].indexOf(role)>=0; }).map(function(it){ var n=d[it[0]], lt=it[2]==="later";
+    return '<button class="tile'+(lt?" later":"")+'" data-go="'+it[0]+'" aria-current="'+(page===it[0])+'"><em>'+(ICON[it[0]]||"")+'</em>'+it[1]+(lt?'<small>之後</small>':'')+(n?'<span class="dot">'+n+'</span>':'')+'</button>'; }).join("")+'</div></div>'; }
+function phoneNote(){ return '<aside class="pnote"><div class="think" style="margin-top:0"><h3>手機和電腦差在哪</h3><ol style="margin:0;padding-left:22px"><li><b>手機下面是大項：公佈欄、工作台、置物櫃、休息室</b>，點一個，裡面的小項從下面彈出來，再點一次收起來。（社長 1/1 定的分法和名字）</li><li>電腦左邊選單是同一個分法，大項下面直接列小項。</li><li>店長和辦公室多第五項，放交辦事項、門市健檢、四店總覽、人員和紀錄；店員看不到。名字我先放「店長室」，等社長取。</li><li>彈出來時，大項名字旁邊有一行小字說明裡面是什麼；「上班功能」沒有再包一層，檢查表、撿貨備料、叫貨直接攤開。</li><li>虛線的格子是之後才做的。</li><li>哪裡有事，就在那一格和它的大項標紅色數字（只標公告欄和交辦事項）。</li><li>店員打開先進日誌，店長和辦公室先進交辦事項。</li><li>電腦上並排的卡片，手機上一張一張往下排。</li></ol></div><p class="muted small" style="margin-top:14px">上面黑色那排可以切「電腦／手機」和三種身分，同一頁兩邊對照著看。</p></aside>'; }
 // 每一塊照順序套顏色組的第 1 到第 4 個顏色（越上面越重要）；標「之後」的和填寫用的格子不套
 function colorize(){ var n=0; [].forEach.call(document.querySelectorAll('.main .grid > .card'),function(c){
   if(c.classList.contains("later")||c.classList.contains("compose")) return; var h=c.querySelector("h3"); if(!h||h.parentNode!==c) return; n++;
@@ -1113,42 +1084,35 @@ var realPhone = window.matchMedia("(max-width:640px)");
 function render0(){
   if(realPhone.matches) device="phone"; // 真的用手機開：直接滿版，不畫手機外框
   if(!started){ started=true; if(device==="phone") page=home(); }
-  var pseudo = ["more","today","all"];
-  if(pseudo.indexOf(page)>=0 && device!=="phone") page=home();
-  if(device==="phone"){ if(page==="more" && navVer!=="A") page="all"; if(page==="all" && navVer==="A") page="more"; if(page==="all" && navVer==="F") page=home(); if(page==="today" && navVer!=="B" && navVer!=="D") page=home(); if(navVer!=="F") sheetGrp=""; }
-  if(pseudo.indexOf(page)<0 && !canSee(page)) page=home();
-  $("switch").innerHTML='<b>側邊欄版試玩</b>我現在是：'+ROLES.map(function(r){ return '<button data-role="'+r[0]+'" aria-pressed="'+(role===r[0])+'">'+r[1]+'</button>'; }).join("")+'<span class="dev">用什麼看：<button data-dev="pc" aria-pressed="'+(device==="pc")+'">電腦</button><button data-dev="phone" aria-pressed="'+(device==="phone")+'">手機</button></span>'+(device==="phone"?'<span class="ver">手機排法：'+VERS.map(function(v){ return '<button data-ver="'+v[0]+'" aria-pressed="'+(navVer===v[0])+'">'+v[0]+' '+v[1]+'</button>'; }).join("")+'</span>':'');
+  if(device!=="phone") sheetGrp="";
+  if(!canSee(page)) page=home();
+  $("switch").innerHTML='<b>好初門市試玩</b>我現在是：'+ROLES.map(function(r){ return '<button data-role="'+r[0]+'" aria-pressed="'+(role===r[0])+'">'+r[1]+'</button>'; }).join("")+'<span class="dev">用什麼看：<button data-dev="pc" aria-pressed="'+(device==="pc")+'">電腦</button><button data-dev="phone" aria-pressed="'+(device==="phone")+'">手機</button></span>';
   var who = role==="staff"?"小美｜一店 店員":role==="mgr"?"阿寶｜一店 店長":"小芸｜辦公室（四店）";
   var side='<div class="brand"><i></i>好初門市</div><div class="who">'+who+'</div>'+NAV.map(function(g){
     var vis=g[1].filter(function(it){ return it[3].indexOf(role)>=0; });
-    if(g[0] && !vis.length) return '<button class="big locked" disabled>'+g[0]+'</button>';
+    if(!vis.length) return ''; // 這個身分看不到的大項整個不出現（店員沒有店長室）
     var isOpen=!g[0]||openBig[g[0]]!==false, sum=0; vis.forEach(function(it){ sum+=dots()[it[0]]||0; });
-    return (g[0]?'<button class="big" data-big="'+g[0]+'">'+g[0]+(!isOpen&&sum?'<span class="dot">'+sum+'</span>':'')+'<em>'+(isOpen?'▾':'▸')+'</em></button>':'')+'<div class="'+(g[0]?'subs':'')+'"'+(isOpen?'':' hidden')+'>'+g[1].map(function(it){
-      var ok=it[3].indexOf(role)>=0, dot=dots()[it[0]];
-      if(!ok) return '<button class="nav locked" disabled>'+it[1]+'</button>';
+    return (g[0]?'<button class="big" data-big="'+g[0]+'">'+g[0]+'<small>'+GRP[g[0]][1]+'</small>'+(!isOpen&&sum?'<span class="dot">'+sum+'</span>':'')+'<em>'+(isOpen?'▾':'▸')+'</em></button>':'')+'<div class="'+(g[0]?'subs':'')+'"'+(isOpen?'':' hidden')+'>'+vis.map(function(it){
+      var dot=dots()[it[0]];
       return '<button class="nav'+(it[2]==="later"?" later":"")+'" data-go="'+it[0]+'" aria-current="'+(page===it[0])+'">'+it[1]+(dot?'<span class="dot">'+dot+'</span>':(it[2]==="later"?'<span class="lt">之後</span>':''))+'</button>';
     }).join("")+'</div>'; }).join("")+'<button class="nav setnav" data-go="settings" aria-current="'+(page==="settings")+'">⚙ 設定</button>';
   if(device==="phone"){
-    var tb = tabsFor(), cur = tb.some(function(t){return t[0]===page;}) ? page : page==="settings" || navVer==="C" ? "" : navVer==="F" ? "grp:"+(sheetGrp||grpOf(page)) : navVer==="A" ? "more" : "all";
-    var later = {}; NAV.forEach(function(g){ g[1].forEach(function(it){ if(it[2]==="later") later[it[0]]=1; }); });
-    var gsum = function(k){ if(k.indexOf("grp:")!==0) return 0; var n=0, d=dots(), inf=todayInfo(); NAV.forEach(function(g){ if("grp:"+g[0]===k) g[1].forEach(function(it){ if(it[3].indexOf(role)>=0) n+=(inf[it[0]]||{}).n||d[it[0]]||0; }); }); return n; };
-    var body = page==="more" ? morePage() : page==="today" ? todayPage() : page==="all" ? allPage() : P[page]();
-    $("root").innerHTML='<div class="stage"><div class="phone"><div class="ptop"><i></i>好初門市<span>'+who+'</span><button class="gear" data-go="settings" aria-label="設定" aria-current="'+(page==="settings")+'">⚙</button></div><div class="main">'+body+'</div>'+(navVer==="F"&&sheetGrp?sheetHtml():'')+'<nav class="tabs'+(navVer==="E"?' two':'')+'" style="grid-template-columns:repeat('+(navVer==="E"?4:tb.length)+',minmax(0,1fr))">'+tb.map(function(t){ var dot=dots()[t[0]]||gsum(t[0]); return '<button'+(t[0]==="write"?' class="plus"':later[t[0]]?' class="lt"':'')+' data-go="'+t[0]+'" aria-current="'+(cur===t[0])+'"><em>'+t[2]+'</em>'+t[1]+(dot?'<span class="dot">'+dot+'</span>':'')+'</button>'; }).join("")+'</nav></div>'+phoneNote()+'</div>';
+    var tb = tabsFor(), cur = page==="settings" && !sheetGrp ? "" : "grp:"+(sheetGrp||grpOf(page));
+    var gsum = function(k){ var n=0, d=dots(); NAV.forEach(function(g){ if("grp:"+g[0]===k) g[1].forEach(function(it){ if(it[3].indexOf(role)>=0) n+=d[it[0]]||0; }); }); return n; };
+    $("root").innerHTML='<div class="stage"><div class="phone"><div class="ptop"><i></i>好初門市<span>'+who+'</span><button class="gear" data-go="settings" aria-label="設定" aria-current="'+(page==="settings")+'">⚙</button></div><div class="main">'+P[page]()+'</div>'+(sheetGrp?sheetHtml():'')+'<nav class="tabs" style="grid-template-columns:repeat('+tb.length+',minmax(0,1fr))">'+tb.map(function(t){ var dot=gsum(t[0]); return '<button data-go="'+t[0]+'" aria-current="'+(cur===t[0])+'"><em>'+t[2]+'</em>'+t[1]+(dot?'<span class="dot">'+dot+'</span>':'')+'</button>'; }).join("")+'</nav></div>'+phoneNote()+'</div>';
     return;
   }
   $("root").innerHTML='<div class="app"><aside class="side">'+side+'</aside><div class="main">'+P[page]()+'</div></div>';
 }
 document.addEventListener("click",function(e){
-  var b=e.target.closest("[data-ver],[data-open],[data-act],[data-role],[data-go],[data-toast],[data-log],[data-dev],[data-theme],[data-big]"); if(!b||b.disabled) return;
+  var b=e.target.closest("[data-open],[data-act],[data-role],[data-go],[data-toast],[data-log],[data-dev],[data-theme],[data-big]"); if(!b||b.disabled) return;
   if(b.dataset.open){ openKey=openKey===b.dataset.open?"":b.dataset.open; probFor=""; render(); return; }
   if(b.dataset.act){ doAct(b.dataset.act); return; }
   if(b.dataset.theme){ theme=+b.dataset.theme; applyThewhoAmI(); render(); return; }
   if(b.dataset.big){ openBig[b.dataset.big]=openBig[b.dataset.big]===false; render(); return; }
-  if(b.dataset.ver){ navVer=b.dataset.ver; sheetGrp=""; page=home(); render(); return; }
   if(b.dataset.go && b.dataset.go.indexOf("grp:")===0){ var gn=b.dataset.go.slice(4); sheetGrp = sheetGrp===gn ? "" : gn; render(); return; }
   if(b.dataset.go || b.dataset.role) sheetGrp="";
   if(b.dataset.dev){ device=b.dataset.dev; page=home(); render(); return; }
-  if(b.dataset.go==="write"){ if(isOffice()){ page="assign"; render(); return; } page="log"; logView="day"; doAct("lg:nadd"); return; }
   if(b.dataset.role){ role=b.dataset.role; openKey=""; probFor=""; composing=""; acomposing=""; newsType=""; asgType=""; tadding=false; todoType=""; taskZone=""; checkEdit=false; ckId=""; logEdit=""; logType=""; orderFor=""; prepSet=false; render(); return; }
   if(b.dataset.log){ logView=b.dataset.log; render(); return; }
   if(b.dataset.toast){ toast(b.dataset.toast); return; }
