@@ -45,12 +45,13 @@
   .status { margin:10px 0 22px; padding:10px 16px; border-radius:var(--r); font-weight:700; }
   .status.v1 { background:var(--lime-soft); border:2px solid var(--ink); }
   .status.later { background:var(--white); border:2px dashed var(--faint); color:var(--soft); }
-  .grid { display:grid; gap:16px; grid-template-columns:repeat(12,minmax(0,1fr)); }
+  .grid { display:grid; gap:20px; grid-template-columns:repeat(12,minmax(0,1fr)); }
   .c4{grid-column:span 4;} .c6{grid-column:span 6;} .c8{grid-column:span 8;} .c12{grid-column:span 12;} .c3{grid-column:span 3;}
   .card { padding:16px 18px; border:2px solid var(--ink); border-radius:var(--r); background:var(--white); display:grid; gap:8px; align-content:start; }
   .card.later { border:2px dashed var(--faint); }
   .card.go { cursor:pointer; text-align:left; width:100%; }
-  .card h3 { font-size:19px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .card h3 { font-size:22px; line-height:1.3; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .card h3::before { content:""; flex:0 0 auto; width:12px; height:12px; border-radius:3px; background:var(--lime); border:2px solid var(--ink); }
   .card .big { font-size:34px; font-weight:700; line-height:1.1; font-variant-numeric:tabular-nums; }
   .tag { display:inline-block; padding:1px 10px; border-radius:999px; font-size:13px; font-weight:700; border:2px solid var(--ink); background:var(--white); white-space:nowrap; }
   .tag.v1 { background:var(--lime); } .tag.later { border:1px dashed var(--faint); color:var(--faint); font-weight:400; }
@@ -136,7 +137,9 @@
   .field { display:grid; gap:4px; } .field input[type="text"], .field textarea, .q { width:100%; min-height:48px; padding:10px 12px; border:2px solid var(--ink); border-radius:var(--r); font:inherit; background:var(--white); }
   .checks { display:flex; gap:6px 20px; flex-wrap:wrap; } .checks label { display:inline-flex; align-items:center; gap:8px; min-height:44px; } .checks input { width:22px; height:22px; accent-color:var(--ink); } .checks select { min-height:40px; padding:0 8px; border:2px solid var(--ink); border-radius:8px; font:inherit; background:var(--white); }
   .rty { flex:0 0 auto; } .rty .ty { margin:0 0 0 4px; } .row.read .rty .ty { color:var(--faint); border-color:var(--faint); }
-  .lgrp { margin:14px 0 0; font-size:14px; font-weight:700; color:var(--soft); }
+  .lgrp, .sec { margin:18px 0 0; font-size:16px; font-weight:700; color:var(--ink); }
+  .phone .card h3 { font-size:20px; }
+  details.status { padding:0; font-weight:400; } details.status summary { padding:6px 14px; font-weight:700; font-size:15px; cursor:pointer; } details.status p { padding:0 14px 10px; font-size:15px; }
   .tys { display:block; margin-top:4px; } .ty { display:inline-block; margin:0 6px 2px 0; padding:0 8px; border:1px solid var(--ink); border-radius:6px; background:var(--white); font-size:12px; font-style:normal; font-weight:700; line-height:1.6; }
   .ty.src { background:var(--ink); color:var(--white); }
   button.chip { min-height:40px; } .card > .chips { margin-top:4px; }
@@ -151,10 +154,8 @@
   .calc { display:flex; align-items:center; gap:8px; flex:0 0 auto; flex-wrap:wrap; justify-content:flex-end; font-size:14px; } .calc em { font-style:normal; font-weight:700; font-size:16px; padding:4px 10px; border-radius:999px; background:var(--lime); white-space:nowrap; }
   .task.stack { flex-wrap:wrap; } .task.stack .t { flex:1 1 180px; } .task.stack .calc { justify-content:flex-start; }
   .between { display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between; }
-  .sec { margin-top:12px; font-size:15px; font-weight:700; color:var(--faint); }
   .prog { display:flex; align-items:center; gap:14px; } .prog .num { font-size:30px; line-height:1.1; font-variant-numeric:tabular-nums; white-space:nowrap; } .prog .bar { flex:1 1 auto; }
   .posts { display:flex; flex-wrap:wrap; gap:8px 10px; } .post { display:grid; gap:2px; font-size:14px; } .post select, .checks select { min-height:44px; padding:0 8px; border:2px solid var(--ink); border-radius:10px; background:var(--white); font:inherit; }
-  .logc h3 { display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:20px; padding-bottom:8px; border-bottom:2px solid var(--ink); margin-bottom:8px; }
   .task .t.gone, .task .t.gone small { font-weight:400; color:var(--faint); }
   .li .ty { flex:0 0 auto; white-space:nowrap; }
   .prow { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:6px 0; } .prow > b { margin-right:4px; }
@@ -189,7 +190,7 @@ function tag(s){ return s==="v1" ? '<span class="tag v1">第一版</span>' : '<s
 function card(cls, title, body, s){ return '<div class="card '+cls+(s==="later"?" later":"")+'"><h3>'+title+(s?tag(s):'')+'</h3>'+body+'</div>'; }
 function li(t, sub, right){ return '<div class="li"><span class="t">'+t+(sub?'<small>'+sub+'</small>':'')+'</span>'+(right||'')+'</div>'; }
 function bar(p){ return '<div class="bar"><i style="width:'+p+'%"></i></div>'; }
-function status(s, text){ return '<div class="status '+s+'">'+(s==="v1"?"第一版會做：":"之後才做，這裡先畫個大概：")+text+'</div>'; }
+function status(s, text){ return '<details class="status '+s+'"><summary>'+(s==="v1"?"第一版會做":"之後才做，這裡先畫個大概")+"｜點開看說明"+'</summary><p>'+text+'</p></details>'; }
 function think(lines){ return '<div class="think"><h3>我是這樣理解的（對不對請跟我說）</h3><ol style="margin:0;padding-left:22px">'+lines.map(function(l){return "<li>"+l+"</li>";}).join("")+'</ol></div>'; }
 function head(title, sub, right){ return '<div class="head"><h1>'+title+'</h1><span class="muted">'+(sub||"")+'</span><span class="spacer"></span>'+(right||"")+'</div>'; }
 function btn(text, main){ return '<button class="btn'+(main?" main":"")+'" data-toast="試玩版：'+text+'">'+text+'</button>'; }
