@@ -369,7 +369,10 @@ function doAct(s){
     if(p[1]==="unfood"){ LOGD.food[p[2]]=null; toast("取消了"); }
     if(p[1]==="osave"){ var ov=$("ov").value.trim(), oi=$("oi").value.trim(), oa=$("oa").value.trim(); if(!ov||!oi){ toast("要寫哪家廠商、叫了什麼"); return; }
       LOGD.orders.push({ vendor:esc(ov), item:esc(oi), arrive:esc(oa)||"沒寫哪天", from:me2, to:$("ot").value, at:now2 }); if(orderFor){ byId(NEED,orderFor).done={ who:me2, at:now2 }; orderFor=""; } logEdit=""; toast("加進日誌了"); }
-    if(p[1]==="nsave"){ var nt=$("nt").value.trim(); if(!nt){ toast("要寫點什麼"); return; } var nk=$("nk")&&$("nk").checked; var nw=$("nw").value; LOGD.notes.push({ text:esc(nt), who:me2, at:nw.indexOf("現在")===0?now2:"", part:nw==="上午"||nw==="下午"?nw:"", types:picked("lt2"), key:nk }); logEdit=""; toast(nk?"加進日誌了，放在最上面「今天重要的事」":"加進日誌了"); }
+    if(p[1]==="nsave"){ var nt=$("nt").value.trim(); if(!nt){ toast("要寫點什麼"); return; } var nk=$("nk")&&$("nk").checked, nw=$("nw").value, nd=$("nd").value, today=nd==="今天", pt=nw==="上午"||nw==="下午"?nw:"";
+      if($("na").checked){ ARRIVE.push({ id:"r"+(++arrSeq), vendor:"", item:esc(nt)+(pt?"（"+pt+"）":""), by:me2+" 寫的", day:nd }); toast(today?"加進「今天會到的貨」了":"記好了，"+nd.replace("明天 ","")+" 會出現在「今天會到的貨」"); }
+      else { LOGD.notes.push({ text:esc(nt), who:me2, day:nd, at:today&&nw.indexOf("現在")===0?now2:"", part:pt, types:picked("lt2"), key:nk }); logFold.fu = logFold.fu || !today; toast(!today?"記好了，"+nd.replace("明天 ","")+" 打開日誌就會看到":nk?"加進日誌了，放在最上面「今天重要的事」":"加進日誌了"); }
+      logEdit=""; }
     if(p[1]==="unkey"){ LOGD.notes[+p[2]].key=false; toast("從「今天重要的事」拿下來了，留言還在下面"); }
     if(p[1]==="lsave"){ LOGD.line=esc($("ln").value.trim()); logEdit=""; toast("存好了"); }
   }
@@ -499,9 +502,8 @@ function logGoods(){
 }
 function logGoodsBrief(){
   var nN = NEED.filter(function(n){ return !n.done; }), nA = ARRIVE.filter(function(a){ return !a.got; });
-  return '<div class="card c12 logc"><h3>今天的貨</h3>'+
+  return '<div class="card c12 logc"><h3>今天要叫的貨</h3>'+
     '<button class="row" data-go="orders"><span class="t">今天要叫 '+NEED.length+' 樣<small>'+NEED.map(function(n){ return n.item; }).join("、")+'</small></span>'+(nN.length?'<span class="tag yellow">還有 '+nN.length+' 樣沒叫</span>':'<span class="tag cyan">都叫了</span>')+'<em>▸</em></button>'+
-    '<button class="row" data-go="orders"><span class="t">今天會到 '+ARRIVE.length+' 樣<small>'+ARRIVE.map(function(a){ return a.vendor+" "+a.item; }).join("、")+'</small></span>'+(nA.length?'<span class="tag yellow">還有 '+nA.length+' 樣沒到</span>':'<span class="tag cyan">都到了</span>')+'<em>▸</em></button>'+
     '<p class="muted small">點一下就到「叫貨」那一頁去按。</p></div>';
 }
 P.orders = function(){
@@ -514,13 +516,15 @@ function logOrderForm(){ var n = orderFor ? byId(NEED,orderFor) : null;
   return '<div class="compose"><label class="field"><b>哪家廠商</b><input id="ov" type="text" placeholder="例如：麵包廠" value="'+(n?n.vendor:'')+'"></label><label class="field"><b>叫了什麼、多少</b><input id="oi" type="text" placeholder="例如：漢堡 60 個" value="'+(n?n.item+' ':'')+'"></label><label class="field"><b>什麼時候到</b><input id="oa" type="text" placeholder="例如：1/2（六）"></label><div class="field"><b>交給誰</b><div class="checks"><select id="ot"><option>明天早班</option>'+CREW.map(function(x){ return '<option>'+x+'</option>'; }).join("")+'</select></div></div><div class="acts">'+act("寫進日誌","lg:osave",true)+act("先不寫","lg:cancel")+'</div></div>'; }
 function logDay(){
   var items = [], nm = { open:"開店檢查", out:"值日生外場", in:"值日生內場", weekly:"週清", food:"餐點檢查", monthly:"月清" };
-  LOGD.notes.forEach(function(n){ items.push({ b:n.at ? (n.at<"12:00"?"上午":"下午") : (n.part||"沒寫時間"), s:n.at||"", t:n.text+(n.types&&n.types.length?' <span class="tys">'+n.types.map(function(x){ return '<i class="ty">'+x+'</i>'; }).join("")+'</span>':''), sub:n.who+" 寫的"+(n.at?"｜"+n.at:"")+(n.key?"｜今天重要的事":""), tag:"" }); });
+  LOGD.notes.filter(isToday).forEach(function(n){ items.push({ b:n.at ? (n.at<"12:00"?"上午":"下午") : (n.part||"沒寫時間"), s:n.at||"", t:n.text+(n.types&&n.types.length?' <span class="tys">'+n.types.map(function(x){ return '<i class="ty">'+x+'</i>'; }).join("")+'</span>':''), sub:n.who+" 寫的"+(n.at?"｜"+n.at:"")+(n.key?"｜今天重要的事":""), tag:"" }); });
   annFor(role).filter(function(a){ return a.at.indexOf("今天")===0; }).forEach(function(a){ var tm=a.at.slice(3); items.push({ b:tm<"12:00"?"上午":"下午", s:tm, t:a.title, sub:a.by+" 發的公告｜"+tm, tag:'<span class="tag purple">公告</span>' }); });
   var list = ["上午","下午","沒寫時間"].map(function(g){ var l = items.filter(function(x){ return x.b===g; }).sort(function(a,b){ return a.s<b.s ? -1 : a.s>b.s ? 1 : 0; });
     return l.length ? '<p class="lgrp">'+(g==="沒寫時間"?"沒寫時間的":g)+'</p>'+l.map(function(x){ return li(x.t,x.sub,x.tag); }).join("") : ''; }).join("");
   var ck = TASKS.filter(function(t){ return t.done; }).sort(function(a,b){ return a.done.at<b.done.at?-1:1; }), td = TODOS.filter(function(t){ return t.done; });
   var fold = function(k, title, rows){ return '<button class="fold" data-act="lg:fold:'+k+'" aria-expanded="'+!!logFold[k]+'">'+title+'<em>'+(logFold[k]?'▾':'▸')+'</em></button>'+(logFold[k] ? '<div class="done">'+(rows||'<p class="muted small">還沒有。</p>')+'</div>' : ''); };
+  var fu = LOGD.notes.filter(function(n){ return !isToday(n); });
   return (list||'<p class="muted small">今天還沒有人寫。</p>')+
+    (fu.length ? fold("fu","寫給之後幾天的｜"+fu.length+" 則", fu.map(function(n){ return li(n.text, n.day.replace("明天 ","明天 ")+(n.part?" "+n.part:"")+"｜"+n.who+" 寫的"+(n.key?"｜那天重要的事":"")); }).join("")) : '')+
     fold("ck","檢查表｜今天勾了 "+ck.length+" 個", ck.map(function(t){ return li(t.name, nm[t.list]+"｜"+t.done.who+" "+t.done.at); }).join(""))+
     fold("td","店內待辦｜今天做完 "+td.length+" 件", td.map(function(t){ return li(t.name, t.done.who+" "+t.done.at); }).join(""));
 }
@@ -535,19 +539,33 @@ function logPosts(){
     return line; }).join("")+(ro?'':'<p class="muted small">點一站就可以換人。</p>')+'</div>';
 }
 function later1(h){ return h.replace('card c12 logc','card c12 logc later').replace('</h3>',tag("later")+'</h3>'); }
+var LOG_DAYS = ["今天","明天 1/1（五）","1/2（六）","1/3（日）","1/4（一）","1/5（二）","1/6（三）"], arrSeq = 2;
+function isToday(x){ return !x.day || x.day==="今天"; }
 function logForm(){
-  if(logEdit==="note") return '<div class="compose"><label class="field"><b>要寫什麼</b><input id="nt" type="text" placeholder="例如：紅茶剩半桶，明天早班記得煮"></label>'+typePick("lt2",[]).replace("哪一類（可以選不只一個）","哪一類（可以不選）")+'<div class="field"><b>什麼時候的事</b><div class="checks"><select id="nw"><option>現在（記現在幾點）</option><option>上午</option><option>下午</option><option>不寫時間</option></select></div></div>'+(role==="mgr"?'<div class="field"><div class="checks"><label><input type="checkbox" id="nk"> 放在最上面，當今天重要的事</label></div></div>':'')+'<div class="acts">'+act("寫進日誌","lg:nsave",true)+act("先不寫","lg:cancel")+'</div></div>';
-  return isOffice() ? '' : '<div class="acts">'+act("寫一筆","lg:nadd",true)+'</div>';
+  if(logEdit!=="note") return '';
+  return '<div class="card c12 compose"><h3>寫一筆</h3><label class="field"><b>要寫什麼</b><input id="nt" type="text" placeholder="例如：紅茶剩半桶，明天早班記得煮"></label>'+
+    '<div class="field"><b>哪一天的事</b><div class="checks"><select id="nd">'+LOG_DAYS.map(function(x){ return '<option>'+x+'</option>'; }).join("")+'</select><select id="nw"><option>現在（記現在幾點）</option><option>上午</option><option>下午</option><option>不寫時間</option></select></div><p class="muted small">選明天或之後的，那一天打開日誌就會看到。</p></div>'+
+    typePick("lt2",[]).replace("哪一類（可以選不只一個）","哪一類（可以不選）")+
+    '<div class="field"><div class="checks"><label><input type="checkbox" id="na"> 這是到貨（放到「會到的貨」那一塊）</label>'+(role==="mgr"?'<label><input type="checkbox" id="nk"> 放在最上面，當那一天重要的事</label>':'')+'</div></div>'+
+    '<div class="acts">'+act("寫進日誌","lg:nsave",true)+act("先不寫","lg:cancel")+'</div></div>';
+}
+function logArrive(){
+  var ro = isOffice(), td = ARRIVE.filter(isToday), lt = ARRIVE.filter(function(a){ return !isToday(a); }), nA = td.filter(function(a){ return !a.got; }).length;
+  return '<div class="card c12 logc"><h3>今天會到的貨'+(td.length ? (nA?'<span class="tag yellow">還有 '+nA+' 樣沒到</span>':'<span class="tag cyan">都到了</span>') : '')+'</h3>'+
+    (td.map(function(a){ return '<div class="task"><span class="t'+(a.got?" gone":"")+'">'+(a.vendor?a.vendor+'｜':'')+a.item+'<small>'+a.by+(a.got?'｜'+a.got.who+' '+a.got.at+' 收到':'')+'</small></span>'+(ro||a.got?'':'<span class="tacts">'+act("到了","lg:got:"+a.id,true)+'</span>')+'</div>'; }).join("")||'<p class="muted small">今天沒有。</p>')+
+    (lt.length ? '<p class="muted small" style="margin-top:10px">之後會到：'+lt.map(function(a){ return a.day.replace("明天 ","")+" "+(a.vendor?a.vendor+" ":"")+a.item; }).join("、")+'</p>' : '')+
+    (ro?'':'<p class="muted small">有貨要到，按右上角「寫一筆」、勾「這是到貨」，就會排到這裡。</p>')+'</div>';
 }
 P.log = function(){
   var seg='<div class="seg"><button data-log="day" aria-pressed="'+(logView==="day")+'">今天</button><button data-log="week" aria-pressed="'+(logView==="week")+'">這一週</button></div>';
   var body;
   if(logView==="day"){
-    var keys = LOGD.notes.map(function(n,i){ return n.key ? '<div class="task"><span class="t"><b>'+n.text+'</b><small>'+n.who+(n.at?'　今天 '+n.at:n.part?'　今天'+n.part:'')+'</small></span>'+(role==="mgr"?'<span class="tacts">'+act("拿下來","lg:unkey:"+i)+'</span>':'')+'</div>' : ''; }).join("");
-    body='<div class="grid">'+
-      '<div class="card c12 logc" style="background:var(--lime-soft)"><h3>今天重要的事</h3>'+(keys||'<p class="muted small">今天沒有特別要注意的。</p>')+(role==="mgr"?'<p class="muted small">店長按下面的「寫一筆」，勾「當今天重要的事」，就會放到這裡。</p>':'')+'</div>'+
+    var keys = LOGD.notes.map(function(n,i){ return n.key && isToday(n) ? '<div class="task"><span class="t"><b>'+n.text+'</b><small>'+n.who+(n.at?'　今天 '+n.at:n.part?'　今天'+n.part:'')+'</small></span>'+(role==="mgr"?'<span class="tacts">'+act("拿下來","lg:unkey:"+i)+'</span>':'')+'</div>' : ''; }).join("");
+    body='<div class="grid">'+logForm()+
+      '<div class="card c12 logc" style="background:var(--lime-soft)"><h3>今天重要的事</h3>'+(keys||'<p class="muted small">今天沒有特別要注意的。</p>')+(role==="mgr"?'<p class="muted small">店長按右上角「寫一筆」，勾「當那一天重要的事」，就會放到這裡。</p>':'')+'</div>'+
       '<div class="card c12 logc"><h3>上一班留給今天的<span class="tag cyan">2 則</span></h3>'+li("煉乳剩一罐，今天要叫","小雨　昨天 14:05")+li("冷飲機右邊出水變慢，先用左邊","阿哲　昨天 13:50",'<i class="ty">店鋪項目</i>')+'</div>'+
-      '<div class="card c12 logc"><h3>12/31（四）今天的事</h3><p class="muted small">大家寫的留言和今天發的公告。有事要讓大家知道，就寫一筆。</p>'+logForm()+logDay()+'</div>'+
+      logArrive()+
+      '<div class="card c12 logc"><h3>12/31（四）今天的事</h3><p class="muted small">大家寫的留言和今天發的公告。</p>'+logDay()+'</div>'+
       '<div class="c12 muted small" style="margin-top:6px">下面這幾塊第一版先不做，先畫個大概：</div>'+
       later1(logPosts())+later1(logGoodsBrief())+
       card("c12","回報自己排進來",'<p class="muted small">客訴、設備維修、食材報廢這類回報，等「回報」做好之後會自己排進上面的時間線。這段期間有事先用「寫一筆」寫。</p>',"later")+'</div>';
@@ -557,8 +575,8 @@ P.log = function(){
       card("c6","這週要注意的",li("冷飲機右邊出水變慢","12/31 報修，還沒修好",'<span class="tag yellow">處理中</span>')+li("煎台收尾 12/30 沒做","這週第 1 次",'<span class="tag">已提醒</span>')+li("客訴：內用等太久","12/31｜已處理",'<span class="tag">結案</span>'))+
       card("c6","這週的好事",li("大單 30 份準時出餐","12/31")+li("客人稱讚：小安 很親切","12/29")+li("草莓 飲料站考核通過","12/28"))+'</div>';
   }
-  return head("門市日誌", isOffice()?"":"一店｜12/31（四）", storePick()+seg)+status(logView==="day"?"v1":"later",(logView==="day"?(role==="staff"?"店員打開系統第一個看到這一頁。":"")+"上班前先看：今天重要的事、上一班留給今天的，再來是今天的事。檢查表和待辦收在最下面，點了才打開。虛線框的先不做。":"「這一週」先畫個大概。")+(isOffice()?"辦公室只能看。":"誰寫的都會記名字和時間。"))+body+
-    think(["門市日誌是店員和店長上班前大家要看的地方：有沒有交接、今天重要的事是什麼。（社長 1/1 說的）","最上面新加「今天重要的事」。原本放在公告的「今天 11 點有大單」搬到這裡。（社長 1/1 決定）","公告的「特別叮囑」留著，跟這裡的「今天重要的事」兩邊都有。（社長 1/1 決定）","Claude 先假設：只有店長能把一筆標成「今天重要的事」，也只有店長能拿下來；只放當天，隔天自己不見；店員一樣可以寫一筆，但不能標。","門市日誌不放檢查。（社長 12/31 決定）餐點檢查搬到「檢查表」。","門市日誌算第一版，先做簡單版，只有三樣：上一班留給今天的、寫一筆、發生的事。（社長 12/31 決定）","再來是「上一班留給今天的」：昨天寫的留言，一上班先看這裡。","「寫一筆」：一句話，給今天的人和下一班看。可以選哪一類，跟公告同一套 14 種，可以不選。記名字和時間。","「今天的事」不再一條一條照幾點排。分成上午、下午、沒寫時間的三段，因為很多事不一定有確切時間。寫一筆時可以選：現在、上午、下午、不寫時間。（社長 1/1 提的，排法是 Claude 想的）","檢查表打的勾、店內待辦做完的，不再一條一條排進來，收成最下面兩列，只寫今天幾個，點了才打開，這樣留言和到貨這類事才不會被蓋過去。（社長 1/1 提的）","店員打開系統先進這一頁。（社長 1/1 決定）","先不做、用虛線框標「之後」的：今天各站是誰、今天的貨（叫貨做好才有）、「這一週」、回報自己排進來。","回報（客訴、設備維修、食材報廢）做好之前，有事先用「寫一筆」寫。","紙本最上面的總餐數、客單價、營業額不放，日結已經有了。","辦公室只能看，可以切四家店。","先沒放進來的：紙本每個人下班前的「閱畢簽名」、留位和電話訂餐、今日備料、玻璃那一格。"]);
+  return head("門市日誌", isOffice()?"":"一店｜12/31（四）", storePick()+seg+(isOffice()||logView!=="day"||logEdit==="note"?'':act("寫一筆","lg:nadd",true)))+status(logView==="day"?"v1":"later",(logView==="day"?(role==="staff"?"店員打開系統第一個看到這一頁。":"")+"上班前先看：今天重要的事、上一班留給今天的、今天會到的貨，再來是今天的事。檢查表和待辦收在最下面，點了才打開。虛線框的先不做。":"「這一週」先畫個大概。")+(isOffice()?"辦公室只能看。":"誰寫的都會記名字和時間。"))+body+
+    think(["門市日誌是店員和店長上班前大家要看的地方：有沒有交接、今天重要的事是什麼。（社長 1/1 說的）","最上面新加「今天重要的事」。原本放在公告的「今天 11 點有大單」搬到這裡。（社長 1/1 決定）","公告的「特別叮囑」留著，跟這裡的「今天重要的事」兩邊都有。（社長 1/1 決定）","Claude 先假設：只有店長能把一筆標成「今天重要的事」，也只有店長能拿下來；只放當天，隔天自己不見；店員一樣可以寫一筆，但不能標。","門市日誌不放檢查。（社長 12/31 決定）餐點檢查搬到「檢查表」。","門市日誌算第一版，先做簡單版，只有三樣：上一班留給今天的、寫一筆、發生的事。（社長 12/31 決定）","再來是「上一班留給今天的」：昨天寫的留言，一上班先看這裡。","「寫一筆」：一句話，給今天的人和下一班看。可以選哪一類，跟公告同一套 14 種，可以不選。記名字和時間。","「今天的事」不再一條一條照幾點排。分成上午、下午、沒寫時間的三段，因為很多事不一定有確切時間。寫一筆時可以選：現在、上午、下午、不寫時間。（社長 1/1 提的，排法是 Claude 想的）","檢查表打的勾、店內待辦做完的，不再一條一條排進來，收成最下面兩列，只寫今天幾個，點了才打開，這樣留言和到貨這類事才不會被蓋過去。（社長 1/1 提的）","店員打開系統先進這一頁。（社長 1/1 決定）","「今天會到的貨」固定一塊，算第一版。（社長 1/1 決定）叫貨模組做好之前，靠大家寫一筆時勾「這是到貨」排進來；收到了按「到了」，記名字和時間。","「寫一筆」的按鈕收到右上角，按了才在最上面打開格子，平常不佔位置。（社長 1/1 決定）","「寫一筆」可以選哪一天：今天、明天，到之後一週。寫給明天的，明天打開日誌才會出現在「今天的事」；今天先收在最下面「寫給之後幾天的」，點了才打開。（社長 1/1 決定，放哪裡是 Claude 想的）","「寫一筆」可以選哪一類，跟公告同一套 14 種，可以不選。","先不做、用虛線框標「之後」的：今天各站是誰、今天的貨（叫貨做好才有）、「這一週」、回報自己排進來。","回報（客訴、設備維修、食材報廢）做好之前，有事先用「寫一筆」寫。","紙本最上面的總餐數、客單價、營業額不放，日結已經有了。","辦公室只能看，可以切四家店。","先沒放進來的：紙本每個人下班前的「閱畢簽名」、留位和電話訂餐、今日備料、玻璃那一格。"]);
 };
 
 // ===== 檢查表：每天、每週固定要做的（紙本檢查表搬上來）。跟「店內待辦」是兩回事（社長 12/31）=====
