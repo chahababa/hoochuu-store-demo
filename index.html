@@ -132,6 +132,16 @@
   .tabs .dot { position:absolute; top:5px; left:56%; min-width:20px; padding:0 5px; border-radius:999px; background:var(--red); color:var(--white); font-size:12px; }
   .more { display:flex; align-items:center; gap:10px; width:100%; min-height:58px; padding:0 14px; border:2px solid var(--ink); border-radius:10px; background:var(--white); font-size:18px; font-weight:700; text-align:left; }
   .pnote { flex:1 1 380px; max-width:560px; }
+  .switch .ver { margin-left:18px; display:inline-flex; gap:6px; align-items:center; flex-wrap:wrap; }
+  .tiles { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .tile { position:relative; display:grid; gap:2px; place-items:center; align-content:center; min-height:104px; padding:12px 8px; border:2px solid var(--ink); border-radius:12px; background:var(--white); font-size:17px; font-weight:700; text-align:center; }
+  .tile em { font-style:normal; font-size:28px; line-height:1.2; } .tile small { font-weight:400; font-size:13px; color:var(--soft); }
+  .tile.later { border-style:dashed; border-color:var(--faint); background:transparent; color:var(--faint); min-height:76px; font-size:15px; } .tile.later em { font-size:20px; }
+  .tile .dot { position:absolute; top:8px; right:8px; min-width:24px; padding:0 7px; border-radius:999px; background:var(--red); color:var(--white); font-size:13px; }
+  .trow { display:flex; align-items:center; gap:12px; width:100%; min-height:66px; padding:8px 14px; border:2px solid var(--ink); border-radius:12px; background:var(--white); text-align:left; font-size:18px; font-weight:700; }
+  .trow em { font-style:normal; font-size:24px; flex:0 0 auto; } .trow .tt { flex:1 1 auto; min-width:0; display:grid; } .trow small { font-weight:400; font-size:14px; color:var(--soft); }
+  .trow.quiet { border-color:var(--line); } .trow.quiet .tt { color:var(--soft); }
+  .tabs button.plus em { display:grid; place-items:center; width:36px; height:36px; border:2px solid var(--ink); border-radius:50%; background:var(--lime); font-size:22px; line-height:1; }
   .switch .dev { margin-left:18px; display:inline-flex; gap:8px; align-items:center; }
   .row { display:flex; align-items:center; gap:10px; width:100%; min-height:56px; padding:10px 0; border:0; border-bottom:1px solid var(--line); background:transparent; text-align:left; font-size:17px; }
   .row .t { flex:1 1 auto; min-width:0; font-weight:700; } .row .t small { display:block; color:var(--soft); font-size:14px; font-weight:400; } .row em { font-style:normal; color:var(--faint); }
@@ -176,7 +186,7 @@
   /* 真的用手機開的時候：整個畫面就是手機版，不畫外框，也不用選「電腦／手機」 */
   @media (max-width:640px) {
     body { display:flex; flex-direction:column; height:100dvh; }
-    .switch { position:static; flex:0 0 auto; padding:6px 10px; gap:6px; font-size:14px; } .switch b, .switch .dev { display:none; }
+    .switch { position:static; flex:0 0 auto; padding:6px 10px; gap:6px; font-size:14px; } .switch b, .switch .dev { display:none; } .switch .ver { margin-left:0; width:100%; } .switch .ver button { min-height:34px; padding:0 10px; }
     .switch button { min-height:36px; padding:0 12px; }
     #root { flex:1 1 auto; min-height:0; } .stage { display:block; height:100%; padding:0; }
     .phone { width:100%; height:100%; border:0; border-radius:0; } .pnote { display:none; }
@@ -193,6 +203,8 @@
 <script>
 // 側邊欄版：大家同一套模組，不同職位只差某幾格看不看得到。全部假資料。
 var role = "staff", page = "log", logView = "day", device = "pc";
+var navVer = "B", started = false; // 手機功能列的排法：A 原本的、B「今天」首頁、C 功能格子首頁、D 三格加寫一筆（社長 1/1 說 B、C、D 都做做看）
+var VERS = [["A","原本的"],["B","今天"],["C","格子"],["D","三格"]];
 var $ = function(id){ return document.getElementById(id); };
 function toast(t){ var el=$("toast"); el.textContent=t; el.classList.add("on"); clearTimeout(toast.t); toast.t=setTimeout(function(){el.classList.remove("on");},2400); }
 function tag(s){ return s==="v1" ? '<span class="tag v1">第一版</span>' : '<span class="tag later">之後</span>'; }
@@ -1032,8 +1044,12 @@ function colorCard(){
 var THEMES = [["萊姆（現在的）","#DDF700","#F3FCC6"],["珊瑚橘","#FF7A59","#FFE6DE"],["蛋黃","#FFC533","#FFF2CC"],["薄荷綠","#3DDC97","#D9F8EA"],["天空藍","#5CC8FF","#DDF3FF"],["蜜桃粉","#FF8FB8","#FFE3EE"],["薰衣草","#B9A2FF","#EDE7FF"]], theme = 1;
 function applyThewhoAmI(){ var t=THEMES[theme], st=document.documentElement.style; st.setProperty("--lime",t[1]); st.setProperty("--lime-soft",t[2]); }
 // 手機下面五格：第一格是打開系統會進的那一頁（店員是門市日誌，店長和辦公室是交辦）
-function home(){ return role==="staff" ? "log" : "assign"; }
-function tabsFor(){ return role==="staff"
+function home(){ if(device==="phone" && navVer!=="A") return navVer==="C" ? "all" : "today"; return role==="staff" ? "log" : "assign"; }
+function tabsFor(){
+  if(navVer==="B") return role==="staff" ? [["today","今天","☀"],["log","日誌","📖"],["checks","檢查表","📋"],["all","全部","▦"]] : role==="mgr" ? [["today","今天","☀"],["assign","交辦","📌"],["log","日誌","📖"],["all","全部","▦"]] : [["today","今天","☀"],["assign","交辦","📌"],["stores","四店","🏬"],["all","全部","▦"]];
+  if(navVer==="C") return [["all","首頁","▦"],["settings","設定","⚙"]];
+  if(navVer==="D") return [["today","今天","☀"],["write",isOffice()?"交辦一件":"寫一筆","＋"],["all","全部","▦"]];
+  return role==="staff"
   ? [["log","日誌","📖"],["news","公告","📢"],["tasks","待辦","☑"],["checks","檢查表","📋"],["more","更多","⋯"]]
   : [["assign","交辦","📌"],["news","公告","📢"],["log","日誌","📖"],["tasks","待辦","☑"],["more","更多","⋯"]]; }
 function morePage(){
@@ -1041,7 +1057,39 @@ function morePage(){
   return head("更多","")+'<div class="gapcol" style="display:grid;gap:10px">'+NAV.map(function(g){ var its=g[1].filter(function(it){ return inTabs.indexOf(it[0])<0 && it[3].indexOf(role)>=0; }); if(!its.length) return "";
     return '<h3 style="margin-top:10px">'+(g[0]||"")+'</h3>'+its.map(function(it){ var dot=dots()[it[0]]; return '<button class="more" data-go="'+it[0]+'">'+it[1]+(dot?'<span class="tag red" style="margin-left:auto">'+dot+'</span>':'<span style="margin-left:auto">'+(it[2]==="later"?tag("later"):"›")+'</span>')+'</button>'; }).join(""); }).join("")+'</div>';
 }
-function phoneNote(){ return '<aside class="pnote"><div class="think" style="margin-top:0"><h3>手機和電腦差在哪（我的假設）</h3><ol style="margin:0;padding-left:22px"><li>模組完全一樣，只是左側邊欄變成下面一排五格。</li><li>下面固定放最常用的四個，其他都收在「更多」。店員是日誌、公告、待辦、檢查表；店長和辦公室是交辦、公告、日誌、待辦。第一格就是打開系統會進的那一頁。</li><li>第一版沒有「通知中心」，哪一格有事就在那一格標紅色數字。（社長 1/1 決定）</li><li>電腦上並排的卡片，手機上一張一張往下排。</li><li>寬的表格（四店總覽、交辦清單）在手機上先用左右滑，之後可以改成一店一張卡。</li><li>店員幾乎只用手機；店長兩邊都用；辦公室主要用電腦。</li></ol></div><p class="muted small" style="margin-top:14px">上面黑色那排可以切「電腦／手機」和三種身分，同一頁兩邊對照著看。</p></aside>'; }
+var ICON = { news:"📢", log:"📖", tasks:"☑", checks:"📋", prep:"📦", orders:"🚚", report:"⚠", assign:"📌", inspect:"🔍", sop:"📘", handbook:"📗", station:"🎓", shift:"🗓", social:"💬", me:"🙂", stores:"🏬", admin:"👥" };
+// 每一格現在有沒有事：n 是紅色數字，sub 是一句話。「今天」那一頁和格子都用這一份
+function todayInfo(){
+  var d = dots(), o = {};
+  var nn = d.news||0; o.news = { n:nn, sub: isOffice() ? "發公告、看誰看了" : nn ? nn+" 則還沒看" : "都看過了" };
+  var arr = ARRIVE.filter(function(x){ return !x.got; }).length;
+  o.log = { n:0, sub: isOffice() ? "看各店今天的事" : "交接 3 則"+(arr?"｜今天會到 "+arr+" 樣貨":"") };
+  var cnt = function(ls){ var l = TASKS.filter(function(t){ return ls.indexOf(t.list)>=0 && !t.skip; }); return l.filter(function(t){ return t.done; }).length+"／"+l.length; };
+  o.checks = { n:0, sub:"開店 "+cnt(["open"])+"｜值日生 "+cnt(["out","in"]) };
+  var td = TODOS.filter(function(t){ return !t.done && !t.skip; }), tdToday = td.filter(function(t){ return t.due==="今天"; }).length;
+  o.tasks = { n:tdToday, sub: td.length ? "還有 "+td.length+" 件"+(tdToday?"，"+tdToday+" 件今天要做":"") : "都做完了" };
+  o.prep = { n:0, sub: pickDone ? "今天撿好了" : "今天還沒撿貨" };
+  if(d.assign!==undefined) o.assign = { n:d.assign, sub: d.assign ? (isOffice()?d.assign+" 件要看":d.assign+" 件還沒做完") : "沒有要處理的" };
+  o.stores = { n:0, sub:"四家店今天的狀況" }; o.admin = { n:0, sub:"人員、誰改了什麼" };
+  return o;
+}
+function keyCard(){ var keys = LOGD.notes.filter(function(n){ return n.key && isToday(n); });
+  return '<div class="grid"><div class="card c12"><h3>今天重要的事</h3>'+(keys.length ? keys.map(function(n){ return li('<b>'+n.text+'</b>', n.who+(n.at?'　今天 '+n.at:'')); }).join("") : '<p class="muted small">今天沒有特別要注意的。</p>')+'</div></div>'; }
+function todayPage(){
+  var info = todayInfo(), order = role==="staff" ? ["news","checks","tasks","log","prep"] : role==="mgr" ? ["assign","news","checks","tasks","log","prep"] : ["assign","stores","news","log"];
+  var name = {}; NAV.forEach(function(g){ g[1].forEach(function(it){ name[it[0]]=it[1]; }); });
+  var rows = order.map(function(k){ var x=info[k]; return '<button class="trow'+(x.n?"":" quiet")+'" data-go="'+k+'"><em>'+ICON[k]+'</em><span class="tt">'+name[k]+'<small>'+x.sub+'</small></span>'+(x.n?'<span class="tag red">'+x.n+'</span>':'<span>›</span>')+'</button>'; }).join("");
+  return head("今天", isOffice()?"四家店｜12/31（四）":"一店｜12/31（四）")+status("v1","打開系統第一個看到這一頁：今天跟你有關的事全部排在這裡，有紅色數字的是還沒處理的。點哪一條就進那一頁。")+(isOffice()?"":keyCard())+'<div style="display:grid;gap:10px;margin-top:12px">'+rows+'</div>';
+}
+function allPage(){
+  var info = todayInfo(), isHome = navVer==="C", v1 = [], later = [];
+  NAV.forEach(function(g){ g[1].forEach(function(it){ if(it[3].indexOf(role)<0) return; (it[2]==="later"?later:v1).push(it); }); });
+  var tile = function(it){ var x = info[it[0]]||{}, lt = it[2]==="later";
+    return '<button class="tile'+(lt?" later":"")+'" data-go="'+it[0]+'"><em>'+(ICON[it[0]]||"")+'</em>'+it[1]+(lt?'<small>之後</small>':(isHome&&x.sub?'<small>'+x.sub+'</small>':''))+(x.n?'<span class="dot">'+x.n+'</span>':'')+'</button>'; };
+  return head(isHome?"好初門市":"全部功能", isHome?(isOffice()?"四家店｜12/31（四）":"一店｜12/31（四）"):"")+(isHome?status("v1","打開系統第一個看到這一頁：所有功能排成一格一格，有事的那一格標紅色數字。要回來按下面的「首頁」。")+(isOffice()?"":keyCard())+'<div style="height:12px"></div>':'')+
+    '<div class="tiles">'+v1.map(tile).join("")+'</div>'+(later.length?'<h3 style="margin:18px 0 8px">之後才做的</h3><div class="tiles">'+later.map(tile).join("")+'</div>':'');
+}
+function phoneNote(){ return '<aside class="pnote"><div class="think" style="margin-top:0"><h3>手機和電腦差在哪（我的假設）</h3><ol style="margin:0;padding-left:22px"><li><b>手機的排法有四種可以切（上面黑色那排「手機排法」）</b>，社長 1/1 說用起來很分散，B、C、D 都做出來比：A 原本的（下面五格，照功能分）；B「今天」首頁（今天跟你有關的事排成一頁，下面四格）；C 格子首頁（所有功能一格一格，下面只有首頁和設定）；D 三格（今天、寫一筆、全部）。下面第 2、3 點講的是 A。</li><li>模組完全一樣，只是左側邊欄變成下面一排五格。</li><li>下面固定放最常用的四個，其他都收在「更多」。店員是日誌、公告、待辦、檢查表；店長和辦公室是交辦、公告、日誌、待辦。第一格就是打開系統會進的那一頁。</li><li>第一版沒有「通知中心」，哪一格有事就在那一格標紅色數字。（社長 1/1 決定）</li><li>電腦上並排的卡片，手機上一張一張往下排。</li><li>寬的表格（四店總覽、交辦清單）在手機上先用左右滑，之後可以改成一店一張卡。</li><li>店員幾乎只用手機；店長兩邊都用；辦公室主要用電腦。</li></ol></div><p class="muted small" style="margin-top:14px">上面黑色那排可以切「電腦／手機」和三種身分，同一頁兩邊對照著看。</p></aside>'; }
 // 每一塊照順序套顏色組的第 1 到第 4 個顏色（越上面越重要）；標「之後」的和填寫用的格子不套
 function colorize(){ var n=0; [].forEach.call(document.querySelectorAll('.main .grid > .card'),function(c){
   if(c.classList.contains("later")||c.classList.contains("compose")) return; var h=c.querySelector("h3"); if(!h||h.parentNode!==c) return; n++;
@@ -1051,9 +1099,12 @@ function render(){ render0(); filterNews(); colorize(); }
 var realPhone = window.matchMedia("(max-width:640px)");
 function render0(){
   if(realPhone.matches) device="phone"; // 真的用手機開：直接滿版，不畫手機外框
-  if(page==="more" && device!=="phone") page=home();
-  if(page!=="more" && !canSee(page)) page=home();
-  $("switch").innerHTML='<b>側邊欄版試玩</b>我現在是：'+ROLES.map(function(r){ return '<button data-role="'+r[0]+'" aria-pressed="'+(role===r[0])+'">'+r[1]+'</button>'; }).join("")+'<span class="dev">用什麼看：<button data-dev="pc" aria-pressed="'+(device==="pc")+'">電腦</button><button data-dev="phone" aria-pressed="'+(device==="phone")+'">手機</button></span>';
+  if(!started){ started=true; if(device==="phone") page=home(); }
+  var pseudo = ["more","today","all"];
+  if(pseudo.indexOf(page)>=0 && device!=="phone") page=home();
+  if(device==="phone"){ if(page==="more" && navVer!=="A") page="all"; if(page==="all" && navVer==="A") page="more"; if(page==="today" && (navVer==="A"||navVer==="C")) page=home(); }
+  if(pseudo.indexOf(page)<0 && !canSee(page)) page=home();
+  $("switch").innerHTML='<b>側邊欄版試玩</b>我現在是：'+ROLES.map(function(r){ return '<button data-role="'+r[0]+'" aria-pressed="'+(role===r[0])+'">'+r[1]+'</button>'; }).join("")+'<span class="dev">用什麼看：<button data-dev="pc" aria-pressed="'+(device==="pc")+'">電腦</button><button data-dev="phone" aria-pressed="'+(device==="phone")+'">手機</button></span>'+(device==="phone"?'<span class="ver">手機排法：'+VERS.map(function(v){ return '<button data-ver="'+v[0]+'" aria-pressed="'+(navVer===v[0])+'">'+v[0]+' '+v[1]+'</button>'; }).join("")+'</span>':'');
   var who = role==="staff"?"小美｜一店 店員":role==="mgr"?"阿寶｜一店 店長":"小芸｜辦公室（四店）";
   var side='<div class="brand"><i></i>好初門市</div><div class="who">'+who+'</div>'+NAV.map(function(g){
     var vis=g[1].filter(function(it){ return it[3].indexOf(role)>=0; });
@@ -1065,19 +1116,22 @@ function render0(){
       return '<button class="nav'+(it[2]==="later"?" later":"")+'" data-go="'+it[0]+'" aria-current="'+(page===it[0])+'">'+it[1]+(dot?'<span class="dot">'+dot+'</span>':(it[2]==="later"?'<span class="lt">之後</span>':''))+'</button>';
     }).join("")+'</div>'; }).join("")+'<button class="nav setnav" data-go="settings" aria-current="'+(page==="settings")+'">⚙ 設定</button>';
   if(device==="phone"){
-    var cur = tabsFor().some(function(t){return t[0]===page;}) ? page : page==="settings" ? "" : "more";
-    $("root").innerHTML='<div class="stage"><div class="phone"><div class="ptop"><i></i>好初門市<span>'+who+'</span><button class="gear" data-go="settings" aria-label="設定" aria-current="'+(page==="settings")+'">⚙</button></div><div class="main">'+(page==="more"?morePage():P[page]())+'</div><nav class="tabs">'+tabsFor().map(function(t){ var dot=dots()[t[0]]; return '<button data-go="'+t[0]+'" aria-current="'+(cur===t[0])+'"><em>'+t[2]+'</em>'+t[1]+(dot?'<span class="dot">'+dot+'</span>':'')+'</button>'; }).join("")+'</nav></div>'+phoneNote()+'</div>';
+    var tb = tabsFor(), cur = tb.some(function(t){return t[0]===page;}) ? page : page==="settings" || navVer==="C" ? "" : navVer==="A" ? "more" : "all";
+    var body = page==="more" ? morePage() : page==="today" ? todayPage() : page==="all" ? allPage() : P[page]();
+    $("root").innerHTML='<div class="stage"><div class="phone"><div class="ptop"><i></i>好初門市<span>'+who+'</span><button class="gear" data-go="settings" aria-label="設定" aria-current="'+(page==="settings")+'">⚙</button></div><div class="main">'+body+'</div><nav class="tabs" style="grid-template-columns:repeat('+tb.length+',minmax(0,1fr))">'+tb.map(function(t){ var dot=dots()[t[0]]; return '<button'+(t[0]==="write"?' class="plus"':'')+' data-go="'+t[0]+'" aria-current="'+(cur===t[0])+'"><em>'+t[2]+'</em>'+t[1]+(dot?'<span class="dot">'+dot+'</span>':'')+'</button>'; }).join("")+'</nav></div>'+phoneNote()+'</div>';
     return;
   }
   $("root").innerHTML='<div class="app"><aside class="side">'+side+'</aside><div class="main">'+P[page]()+'</div></div>';
 }
 document.addEventListener("click",function(e){
-  var b=e.target.closest("[data-open],[data-act],[data-role],[data-go],[data-toast],[data-log],[data-dev],[data-theme],[data-big]"); if(!b||b.disabled) return;
+  var b=e.target.closest("[data-ver],[data-open],[data-act],[data-role],[data-go],[data-toast],[data-log],[data-dev],[data-theme],[data-big]"); if(!b||b.disabled) return;
   if(b.dataset.open){ openKey=openKey===b.dataset.open?"":b.dataset.open; probFor=""; render(); return; }
   if(b.dataset.act){ doAct(b.dataset.act); return; }
   if(b.dataset.theme){ theme=+b.dataset.theme; applyThewhoAmI(); render(); return; }
   if(b.dataset.big){ openBig[b.dataset.big]=openBig[b.dataset.big]===false; render(); return; }
-  if(b.dataset.dev){ device=b.dataset.dev; render(); return; }
+  if(b.dataset.ver){ navVer=b.dataset.ver; page=home(); render(); return; }
+  if(b.dataset.dev){ device=b.dataset.dev; page=home(); render(); return; }
+  if(b.dataset.go==="write"){ if(isOffice()){ page="assign"; render(); return; } page="log"; logView="day"; doAct("lg:nadd"); return; }
   if(b.dataset.role){ role=b.dataset.role; openKey=""; probFor=""; composing=""; acomposing=""; newsType=""; asgType=""; tadding=false; todoType=""; taskZone=""; checkEdit=false; ckId=""; logEdit=""; logType=""; orderFor=""; prepSet=false; render(); return; }
   if(b.dataset.log){ logView=b.dataset.log; render(); return; }
   if(b.dataset.toast){ toast(b.dataset.toast); return; }
