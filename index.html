@@ -11,7 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@400;700&display=swap" rel="stylesheet">
 <style>
   /* 全貌試玩版：畫的是「整個系統最後長怎樣」。全部假名字、假資料，不連任何系統。 */
-  :root { --white:#FFFFFF; --paper:#F8F7F5; --line:#D8D5D1; --ink:#1A1917; --soft:#4C4A45; --faint:#6B6862;
+  :root { --white:#FFFFFF; --paper:#FFF6E5; --line:#D8D5D1; --ink:#1A1917; --soft:#4C4A45; --faint:#6B6862;
     --lime:#DDF700; --lime-soft:#F3FCC6; --purple:#4A32C7; --purple-soft:#E4DEFF; --red:#A5342C; --red-soft:#FBE7E4;
     --yellow:#8A6200; --yellow-soft:#FFF3C9; --cyan:#00D6BC; --pink:#FF3E88; --r:10px; }
   * { box-sizing:border-box; }
@@ -1020,7 +1020,7 @@ var PALS = [
   ["海邊","藍藍的，淡藍的底",["#FF7A59","#5BB5E8","#7FD1C7","#C5E6F5"],"#EAF4FA"],
   ["菜園","綠綠的，淡綠的底",["#FF7A59","#8CCB6E","#C9DE7A","#DDEBCB"],"#EEF5E6"],
   ["莓果","粉紅的，淡粉的底",["#FF7A59","#FF8FB8","#FFC4D8","#D9A5C7"],"#FFEFF4"],
-  ["只用橘的深淺","不加別的顏色，米白的底",["#FF7A59","#FFA98F","#FFD2C4","#D8D5D1"],"#F8F7F5"],
+  ["只用橘的深淺","不加別的顏色，淡橘的底",["#FF7A59","#FFA98F","#FFD2C4","#D8D5D1"],"#FFEDE3"],
   ["鮮明","黃、藍、粉紅都有，純白的底",["#FF7A59","#FFD600","#38B6FF","#FF6FB5"],"#FFFFFF"]
 ], pal = 0;
 function applyColors(){ var st=document.documentElement.style; PALS[pal][2].forEach(function(c,i){ st.setProperty("--b"+(i+1),c); }); st.setProperty("--paper",PALS[pal][3]); }
